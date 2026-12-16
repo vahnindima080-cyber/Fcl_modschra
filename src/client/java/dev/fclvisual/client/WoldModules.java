@@ -2,6 +2,8 @@ package dev.fclvisual.client;
 
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.Items;
 
 import java.io.IOException;
 import java.io.Reader;
@@ -14,6 +16,7 @@ import java.util.Properties;
 public final class WoldModules {
     private static final Path CONFIG = FabricLoader.getInstance().getConfigDir().resolve("wolfdlc.properties");
     private static final Properties VALUES = new Properties();
+    private static int totemAlertCooldown;
 
     public static boolean autoSprint;
     public static boolean armorHud;
@@ -94,7 +97,7 @@ public final class WoldModules {
             case "Interface" -> interfaceHud = value;
             case "Armor HUD" -> armorHud = value;
             case "Potion HUD" -> potionHud = value;
-            case "Totem Alert" -> totemAlert = value;
+            case "Totem Alert", "Auto Totem (Alert)" -> totemAlert = value;
             case "Aim Indicator" -> aimIndicator = value;
             case "Crosshair Target" -> crosshairTarget = value;
             case "Sound" -> soundTweaks = value;
