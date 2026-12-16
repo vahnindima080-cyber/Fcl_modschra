@@ -1,0 +1,19 @@
+WOLF FPS PACK — starting settings for FCL
+Minecraft: 1.21.11
+Loader: Fabric (0.20.1 or newer)
+Java: 21
+Physical RAM: 8 GB
+Initial heap: -Xms2G -Xmx4G
+GC: -XX:+UseG1GC -XX:MaxGCPauseMillis=40
+
+Ferrum preset: MOBILE
+Ferrum render scale: 60–75%
+Render distance: 6–8
+Simulation distance: 4–6
+Clouds: Off
+Particles: Minimal
+VSync: Off
+FPS limit: 260 (raise only if the display/GPU can sustain it)
+
+Do not install Sodium alongside Ferrum in this starter profile. Do not enable shaders.
+These are starting values, not a guarantee of a particular FPS.
