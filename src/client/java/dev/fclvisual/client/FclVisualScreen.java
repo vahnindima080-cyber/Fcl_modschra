@@ -22,8 +22,12 @@ public final class FclVisualScreen extends Screen {
         MODULES.put("Render", new String[]{"Removals", "Interface", "Armor HUD", "Potion HUD"});
         MODULES.put("Misc", new String[]{"Sound", "Totem Alert", "Elytra Helper", "Auto Armor"});
         MODULES.put("Visual", new String[]{"Save Config", "Reset Toggles"});
-        DESCRIPTIONS.put("Kill Aura (Practice)", "Singleplayer-only nearest-target practice module. Multiplayer worlds are blocked.");\n        DESCRIPTIONS.put("Trigger Bot (Practice)", "Singleplayer-only attack when a living entity is under your crosshair.");\n        DESCRIPTIONS.put("Target HUD", "Shows the selected target and its health.");
-        DESCRIPTIONS.put("Save Config", "Configuration persistence will be added in a later update.");\n        DESCRIPTIONS.put("Reset Toggles", "Turn off all module switches.");\n        DESCRIPTIONS.put("Aim Indicator", "Visual indicator for the entity under your crosshair. No automatic aiming.");
+        DESCRIPTIONS.put("Kill Aura (Practice)", "Singleplayer-only nearest-target practice module. Multiplayer worlds are blocked.");
+        DESCRIPTIONS.put("Trigger Bot (Practice)", "Singleplayer-only attack when a living entity is under your crosshair.");
+        DESCRIPTIONS.put("Target HUD", "Shows the selected target and its health.");
+        DESCRIPTIONS.put("Save Config", "Configuration persistence will be added in a later update.");
+        DESCRIPTIONS.put("Reset Toggles", "Turn off all module switches.");
+        DESCRIPTIONS.put("Aim Indicator", "Visual indicator for the entity under your crosshair. No automatic aiming.");
         DESCRIPTIONS.put("Crosshair Target", "Highlights the entity currently under your crosshair.");
         DESCRIPTIONS.put("Auto Sprint", "Sprint assistance. Behaviour will be added in a later update.");
         DESCRIPTIONS.put("Removals", "Choose visual effects to hide: hurt camera, fire overlay, particles and more.");
