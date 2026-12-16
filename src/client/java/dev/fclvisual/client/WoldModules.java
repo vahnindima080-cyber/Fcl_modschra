@@ -56,6 +56,7 @@ public final class WoldModules {
         elytraHelper = get("elytraHelper", false);
         autoArmor = get("autoArmor", false);
         PracticeCombat.setKillAuraEnabled(get("killAuraPractice", false));
+        PracticeCombat.setAimEnabled(get("aimPractice", false));
         PracticeCombat.setTriggerBotEnabled(get("triggerBotPractice", false));
     }
 
@@ -78,6 +79,7 @@ public final class WoldModules {
         VALUES.setProperty("elytraHelper", Boolean.toString(elytraHelper));
         VALUES.setProperty("autoArmor", Boolean.toString(autoArmor));
         VALUES.setProperty("killAuraPractice", Boolean.toString(PracticeCombat.isKillAuraEnabled()));
+        VALUES.setProperty("aimPractice", Boolean.toString(PracticeCombat.isAimEnabled()));
         VALUES.setProperty("triggerBotPractice", Boolean.toString(PracticeCombat.isTriggerBotEnabled()));
         try {
             Files.createDirectories(CONFIG.getParent());
@@ -92,6 +94,7 @@ public final class WoldModules {
     public static void set(String module, boolean value) {
         switch (module) {
             case "Kill Aura (Practice)" -> PracticeCombat.setKillAuraEnabled(value);
+            case "Aim (Practice)" -> PracticeCombat.setAimEnabled(value);
             case "Trigger Bot (Practice)" -> PracticeCombat.setTriggerBotEnabled(value);
             case "Auto Sprint" -> autoSprint = value;
             case "Interface" -> interfaceHud = value;
