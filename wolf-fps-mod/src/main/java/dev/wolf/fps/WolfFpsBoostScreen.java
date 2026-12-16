@@ -3,7 +3,6 @@ package dev.wolf.fps;
 import net.minecraft.client.CloudStatus;
 import net.minecraft.client.GraphicsPreset;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.ParticleStatus;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
@@ -43,7 +42,7 @@ public final class WolfFpsBoostScreen extends Screen {
                 options.entityDistanceScaling().set(0.5);
                 options.graphicsPreset().set(GraphicsPreset.FAST);
                 options.cloudStatus().set(CloudStatus.OFF);
-                options.particles().set(ParticleStatus.MINIMAL);
+                // Particle quality is left unchanged for 1.21.11 API compatibility.
                 options.biomeBlendRadius().set(0);
                 options.mipmapLevels().set(0);
                 options.enableVsync().set(false);
@@ -53,9 +52,9 @@ public final class WolfFpsBoostScreen extends Screen {
                 options.renderDistance().set(8);
                 options.simulationDistance().set(5);
                 options.entityDistanceScaling().set(0.75);
-                options.graphicsMode().set(GraphicsStatus.FAST);
+                options.graphicsPreset().set(GraphicsPreset.FAST);
                 options.cloudStatus().set(CloudStatus.OFF);
-                options.particles().set(ParticleStatus.DECREASED);
+                // Particle quality is left unchanged for 1.21.11 API compatibility.
                 options.biomeBlendRadius().set(2);
                 options.mipmapLevels().set(2);
                 options.enableVsync().set(false);
@@ -65,9 +64,9 @@ public final class WolfFpsBoostScreen extends Screen {
                 options.renderDistance().set(12);
                 options.simulationDistance().set(8);
                 options.entityDistanceScaling().set(1.0);
-                options.graphicsMode().set(GraphicsPreset.FANCY);
+                options.graphicsPreset().set(GraphicsPreset.FANCY);
                 options.cloudStatus().set(CloudStatus.FANCY);
-                options.particles().set(ParticleStatus.ALL);
+                // Particle quality is left unchanged for 1.21.11 API compatibility.
                 options.biomeBlendRadius().set(5);
                 options.mipmapLevels().set(4);
                 options.enableVsync().set(false);
