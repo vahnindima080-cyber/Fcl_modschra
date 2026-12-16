@@ -8,7 +8,9 @@
   "license": "MIT",
   "environment": "client",
   "entrypoints": {
-    "client": []
+    "client": [
+      "dev.fclvisual.client.FclVisualClient"
+    ]
   },
   "depends": {
     "fabricloader": ">=0.18.0",
