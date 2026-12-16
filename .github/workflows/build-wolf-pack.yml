@@ -1,5 +1,7 @@
 name: Build WOLF FPS pack
 on:
+  pull_request:
+    branches: [main]
   push:
     branches: [wolf-fps-separate]
     paths:
@@ -60,7 +62,6 @@ jobs:
                       if dep_slug not in chosen and dep_slug not in queue:
                           queue.append(dep_slug)
               time.sleep(0.15)
-          # Resource pack: no loader filter, but exact MC 1.21.11 compatibility.
           pack_candidates = versions("diers-potato-graphics", False)
           if not pack_candidates:
               raise RuntimeError("No Dier's Potato Graphics release found for Minecraft 1.21.11")
