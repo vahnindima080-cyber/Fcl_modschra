@@ -131,9 +131,10 @@ public final class WoldModules {
         }
         if (totemAlertCooldown > 0) totemAlertCooldown--;
         if (totemAlert && totemAlertCooldown == 0 && client.player.getHealth() <= 8.0F) {
-            boolean hasTotem = client.player.getInventory().items.stream()
-                    .anyMatch(stack -> stack.is(Items.TOTEM_OF_UNDYING))
-                    || client.player.getOffhandItem().is(Items.TOTEM_OF_UNDYING);
+            boolean hasTotem = client.player.getOffhandItem().is(Items.TOTEM_OF_UNDYING);
+            for (int slot = 0; slot < 36 && !hasTotem; slot++) {
+                hasTotem = client.player.getInventory().getItem(slot).is(Items.TOTEM_OF_UNDYING);
+            }
             if (hasTotem) {
                 client.player.displayClientMessage(Component.literal("WOLFDLC: low health - Totem available"), true);
                 totemAlertCooldown = 100;
