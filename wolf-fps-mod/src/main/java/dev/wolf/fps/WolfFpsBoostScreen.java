@@ -1,7 +1,7 @@
 package dev.wolf.fps;
 
 import net.minecraft.client.CloudStatus;
-import net.minecraft.client.GraphicsStatus;
+import net.minecraft.client.GraphicsPreset;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.ParticleStatus;
 import net.minecraft.client.gui.GuiGraphics;
@@ -41,7 +41,7 @@ public final class WolfFpsBoostScreen extends Screen {
                 options.renderDistance().set(5);
                 options.simulationDistance().set(4);
                 options.entityDistanceScaling().set(0.5);
-                options.graphicsMode().set(GraphicsStatus.FAST);
+                options.graphicsPreset().set(GraphicsPreset.FAST);
                 options.cloudStatus().set(CloudStatus.OFF);
                 options.particles().set(ParticleStatus.MINIMAL);
                 options.biomeBlendRadius().set(0);
@@ -65,7 +65,7 @@ public final class WolfFpsBoostScreen extends Screen {
                 options.renderDistance().set(12);
                 options.simulationDistance().set(8);
                 options.entityDistanceScaling().set(1.0);
-                options.graphicsMode().set(GraphicsStatus.FANCY);
+                options.graphicsMode().set(GraphicsPreset.FANCY);
                 options.cloudStatus().set(CloudStatus.FANCY);
                 options.particles().set(ParticleStatus.ALL);
                 options.biomeBlendRadius().set(5);
