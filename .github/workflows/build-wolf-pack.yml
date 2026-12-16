@@ -1,0 +1,109 @@
+name: Build WOLF FPS pack
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [wolf-fps-separate]
+    paths:
+      - ".github/workflows/build-wolf-pack.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: write
+jobs:
+  pack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download compatible Fabric mods and resource pack
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p dist/mods dist/resourcepacks
+          python3 - <<'PY'
+          import json, urllib.request, pathlib, time
+          BASE = "https://api.modrinth.com/v2"
+          OUT = pathlib.Path("dist")
+          HEADERS = {"User-Agent": "WOLF-FPS-Pack/1.0 (GitHub Actions)"}
+          def get(url):
+              req = urllib.request.Request(url, headers=HEADERS)
+              with urllib.request.urlopen(req, timeout=60) as r:
+                  return json.load(r)
+          def versions(slug, fabric=True):
+              import urllib.parse
+              params = {"game_versions": json.dumps(["1.21.11"])}
+              if fabric:
+                  params["loaders"] = json.dumps(["fabric"])
+              return get(BASE + "/project/" + slug + "/version?" + urllib.parse.urlencode(params))
+          chosen = {}
+          queue = ["lithium", "ferrite-core", "immediatelyfast", "moreculling", "fabric-api"]
+          while queue:
+              slug = queue.pop(0)
+              if slug in chosen:
+                  continue
+              candidates = versions(slug, True)
+              candidates = [v for v in candidates if v.get("version_type") == "release"] or candidates
+              if not candidates:
+                  raise RuntimeError("No compatible Fabric 1.21.11 version for " + slug)
+              v = candidates[0]
+              files = [f for f in v["files"] if f.get("primary")] or v["files"]
+              f = files[0]
+              dest = OUT / "mods" / f["filename"]
+              req = urllib.request.Request(f["url"], headers=HEADERS)
+              with urllib.request.urlopen(req, timeout=120) as r:
+                  dest.write_bytes(r.read())
+              if dest.stat().st_size < 1024:
+                  raise RuntimeError("Suspiciously small mod file: " + f["filename"])
+              chosen[slug] = {"version": v["version_number"], "file": f["filename"]}
+              for dep in v.get("dependencies", []):
+                  if dep.get("dependency_type") == "required" and dep.get("project_id"):
+                      proj = get(BASE + "/project/" + dep["project_id"])
+                      dep_slug = proj["slug"]
+                      if dep_slug not in chosen and dep_slug not in queue:
+                          queue.append(dep_slug)
+              time.sleep(0.15)
+          pack_candidates = versions("diers-potato-graphics", False)
+          if not pack_candidates:
+              raise RuntimeError("No Dier's Potato Graphics release found for Minecraft 1.21.11")
+          pv = [v for v in pack_candidates if v.get("version_type") == "release"] or pack_candidates
+          pf = [f for f in pv[0]["files"] if f.get("primary")] or pv[0]["files"]
+          f = pf[0]
+          dest = OUT / "resourcepacks" / f["filename"]
+          req = urllib.request.Request(f["url"], headers=HEADERS)
+          with urllib.request.urlopen(req, timeout=120) as r:
+              dest.write_bytes(r.read())
+          if dest.stat().st_size < 1024:
+              raise RuntimeError("Suspiciously small resource pack")
+          (OUT / "VERSIONS.txt").write_text(
+              "Minecraft Java 1.21.11 / Fabric / Java 21 / FCL / MobileGlues\n\n"
+              + "\n".join(f"{k}: {v['version']} — {v['file']}" for k,v in chosen.items())
+              + f"\nResource pack: {pv[0]['version_number']} — {f['filename']}\n",
+              encoding="utf-8")
+          print((OUT / "VERSIONS.txt").read_text())
+          PY
+      - name: Verify archive contents
+        run: |
+          python3 - <<'PY'
+          import pathlib, zipfile
+          files = list(pathlib.Path("dist/mods").glob("*.jar"))
+          packs = list(pathlib.Path("dist/resourcepacks").glob("*.zip"))
+          if len(files) < 5 or not packs:
+              raise SystemExit(f"Expected >=5 real JARs and >=1 resource pack; got {len(files)} JARs and {len(packs)} packs")
+          for p in files:
+              with zipfile.ZipFile(p) as z:
+                  if "fabric.mod.json" not in z.namelist():
+                      raise SystemExit(f"Not a Fabric mod JAR: {p.name}")
+          with zipfile.ZipFile("dist/resourcepacks/" + packs[0].name) as z:
+              if not any(n.endswith("pack.mcmeta") for n in z.namelist()):
+                  raise SystemExit("Resource pack ZIP has no pack.mcmeta")
+          with zipfile.ZipFile("WOLF-FPS-PACK-1.21.11-FCL.zip", "w", zipfile.ZIP_DEFLATED) as z:
+              for p in pathlib.Path("dist").rglob("*"):
+                  if p.is_file():
+                      z.write(p, p.relative_to("dist"))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: WOLF-FPS-PACK-1.21.11-FCL
+          path: WOLF-FPS-PACK-1.21.11-FCL.zip
+          if-no-files-found: error
+          retention-days: 14

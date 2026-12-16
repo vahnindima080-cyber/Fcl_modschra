@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "wolf_fps",
+  "version": "${version}",
+  "name": "WOLF FPS",
+  "description": "Lightweight client-side performance presets for Minecraft 1.21.11.",
+  "authors": ["WOLF FPS"],
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": { "client": ["dev.wolf.fps.WolfFpsClient"] },
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
