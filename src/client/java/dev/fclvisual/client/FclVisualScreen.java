@@ -18,12 +18,13 @@ public final class FclVisualScreen extends Screen {
     private float openProgress = 0.0f;
 
     static {
-        MODULES.put("PvP", new String[]{"Kill Aura (Practice)", "Trigger Bot (Practice)", "Target HUD", "Aim Indicator", "Crosshair Target"});
+        MODULES.put("PvP", new String[]{"Kill Aura (Practice)", "Aim (Practice)", "Trigger Bot (Practice)", "Target HUD", "Aim Indicator", "Crosshair Target"});
         MODULES.put("Move", new String[]{"Auto Sprint"});
         MODULES.put("Render", new String[]{"Interface", "Potion HUD", "Armor HUD", "Remove Hurt Camera", "Remove Fire Overlay", "Remove Particles"});
         MODULES.put("Misc", new String[]{"Auto Totem (Alert)", "Sound", "Elytra Helper", "Auto Armor"});
         MODULES.put("Visual", new String[]{"Array List", "Coordinates", "Crosshair", "Hit Marker", "Save Config", "Reset Toggles"});
         DESCRIPTIONS.put("Kill Aura (Practice)", "Singleplayer-only nearest-target practice module. Multiplayer worlds are blocked.");
+        DESCRIPTIONS.put("Aim (Practice)", "Singleplayer-only smoothness-free practice aim at the nearest living entity. No attack.");
         DESCRIPTIONS.put("Trigger Bot (Practice)", "Singleplayer-only attack when a living entity is under your crosshair.");
         DESCRIPTIONS.put("Target HUD", "Shows the selected target and its health.");
         DESCRIPTIONS.put("Save Config", "Configuration persistence will be added in a later update.");
@@ -55,6 +56,7 @@ public final class FclVisualScreen extends Screen {
             for (String name : names) enabled.put(name, false);
         }
         enabled.put("Kill Aura (Practice)", PracticeCombat.isKillAuraEnabled());
+        enabled.put("Aim (Practice)", PracticeCombat.isAimEnabled());
         enabled.put("Trigger Bot (Practice)", PracticeCombat.isTriggerBotEnabled());
         enabled.put("Auto Sprint", WoldModules.autoSprint);
         enabled.put("Interface", WoldModules.interfaceHud);
@@ -78,7 +80,7 @@ public final class FclVisualScreen extends Screen {
         g.fill(x, y, x + w, bottom, 0xF0181818);
         g.fill(x, y, x + w, y + 2, 0xFF777777);
         g.drawString(this.font, "WOLFDLC", x + 14, y + 12, 0xFFFFFFFF, false);
-        g.drawString(this.font, "CLIENT  /  0.2.0", x + w - 112, y + 12, 0xFF999999, false);
+        g.drawString(this.font, "CLIENT  /  0.3.0", x + w - 112, y + 12, 0xFF999999, false);
         g.fill(x + 12, y + 31, x + w - 12, y + 32, 0xFF454545);
 
         int tabX = x + 12;
@@ -106,7 +108,7 @@ public final class FclVisualScreen extends Screen {
             boolean state = enabled.getOrDefault(selected, false);
             g.fill(x + 20, contentTop + 100, split - 16, contentTop + 124, state ? 0xFF686868 : 0xFF353535);
             g.drawCenteredString(this.font, state ? "ENABLED" : "DISABLED", (x + 20 + split - 16) / 2, contentTop + 108, 0xFFFFFFFF);
-            if (selected.startsWith("Kill Aura") || selected.startsWith("Trigger Bot")) {
+            if (selected.startsWith("Kill Aura") || selected.startsWith("Aim") || selected.startsWith("Trigger Bot")) {
                 g.drawString(this.font, "Range: " + PracticeCombat.getRange() + "  [-] [+]", x + 21, contentTop + 142, 0xFFE0E0E0, false);
                 g.drawString(this.font, "APS: " + PracticeCombat.getAps() + "  [-] [+]", x + 21, contentTop + 158, 0xFFE0E0E0, false);
                 g.drawString(this.font, "Singleplayer only", x + 21, contentTop + 176, 0xFF999999, false);
@@ -180,7 +182,9 @@ public final class FclVisualScreen extends Screen {
             if (mouseX >= split + 10 && mouseX <= x + w - 20 && mouseY >= rowY && mouseY <= rowY + 27) {
                 selected = name;
                 if (mouseX >= x + w - 65) {
-                    if (name.equals("Reset Toggles")) {
+                    if (name.equals("Save Config")) {
+                        WoldModules.save();
+                    } else if (name.equals("Reset Toggles")) {
                         enabled.replaceAll((key, value) -> false);
                         WoldModules.reset();
                     } else if (!name.equals("Save Config")) {
