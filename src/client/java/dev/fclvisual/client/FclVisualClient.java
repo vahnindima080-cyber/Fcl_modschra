@@ -17,7 +17,8 @@ public final class FclVisualClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
-        WoldModules.load();\n        KeyMapping.Category category = KeyMapping.Category.register(
+        WoldModules.load();
+        KeyMapping.Category category = KeyMapping.Category.register(
                 Identifier.fromNamespaceAndPath(MOD_ID, "main")
         );
         openMenuKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
@@ -28,7 +29,8 @@ public final class FclVisualClient implements ClientModInitializer {
         ));
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
-            WoldModules.tick(client);\n            PracticeCombat.tick(client);
+            WoldModules.tick(client);
+            PracticeCombat.tick(client);
             while (openMenuKey.consumeClick()) {
                 if (client.screen == null) {
                     client.setScreen(new FclVisualScreen());
