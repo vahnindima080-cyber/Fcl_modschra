@@ -41,6 +41,6 @@ public final class FclVisualClient implements ClientModInitializer {
             }
         });
 
-        LOGGER.info("WOLFDLC 0.2.0 loaded. Press Right Shift to open the menu.");
+        LOGGER.info("WOLFDLC 0.3.0 loaded. Press Right Shift to open the menu.");
     }
 }
