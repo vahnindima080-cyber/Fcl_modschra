@@ -4,6 +4,7 @@ import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents;
 import net.fabricmc.fabric.api.client.screen.v1.Screens;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.options.VideoSettingsScreen;
@@ -24,16 +25,15 @@ public final class WolfFpsClient implements ClientModInitializer {
             int buttonX = scaledWidth / 2 - BUTTON_WIDTH / 2;
             int buttonY = scaledHeight - BUTTON_BOTTOM_OFFSET;
 
-            // Normal widget path: works with the standard Minecraft screen input system.
             Screens.getButtons(screen).add(Button.builder(
                 Component.literal("WOLF FPS BOOST"),
                 button -> openBoostScreen(client, screen)
             ).bounds(buttonX, buttonY, BUTTON_WIDTH, BUTTON_HEIGHT).build());
 
-            // Fallback path for launchers/touch input systems that draw the injected
-            // button but fail to route the click to its widget.
+            // Fallback for touch launchers: the video-options list can consume a click
+            // in its scroll area before an overlapping injected button receives it.
             ScreenMouseEvents.afterMouseClick(screen).register((clickedScreen, click, consumed) -> {
-                if (consumed || click.button() != 0) {
+                if (client.screen != screen || click.button() != 0) {
                     return false;
                 }
 
@@ -54,7 +54,7 @@ public final class WolfFpsClient implements ClientModInitializer {
         });
     }
 
-    private static void openBoostScreen(net.minecraft.client.Minecraft client, Screen parent) {
+    private static void openBoostScreen(Minecraft client, Screen parent) {
         client.setScreen(new WolfFpsBoostScreen(parent));
     }
 }
