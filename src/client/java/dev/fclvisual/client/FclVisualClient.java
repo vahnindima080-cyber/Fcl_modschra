@@ -37,6 +37,6 @@ public final class FclVisualClient implements ClientModInitializer {
             }
         });
 
-        LOGGER.info("FCL Visual Client 0.1.1 loaded. Press Right Shift to open the menu.");
+        LOGGER.info("WOLFDLC 0.2.0 loaded. Press Right Shift to open the menu.");
     }
 }
