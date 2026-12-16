@@ -119,6 +119,7 @@ public final class WoldModules {
         interfaceHud = removeHurtCamera = removeFireOverlay = removeParticles = false;
         soundTweaks = elytraHelper = autoArmor = false;
         PracticeCombat.setKillAuraEnabled(false);
+        PracticeCombat.setAimEnabled(false);
         PracticeCombat.setTriggerBotEnabled(false);
         save();
     }
