@@ -13,7 +13,7 @@ import org.slf4j.LoggerFactory;
 public final class FclVisualClient implements ClientModInitializer {
     public static final String MOD_ID = "fclvisualclient";
     public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
-    private static KeyMapping openMenuKey;
+    private static KeyMapping openMenuKey;\n    private static KeyMapping openDistanceKey;
 
     @Override
     public void onInitializeClient() {
@@ -29,10 +29,10 @@ public final class FclVisualClient implements ClientModInitializer {
                 category
         ));
 
-        ClientTickEvents.END_CLIENT_TICK.register(client -> {
+        openDistanceKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(\n                "key.fclvisualclient.open_distances",\n                InputConstants.Type.KEYSYM,\n                GLFW.GLFW_KEY_F6,\n                category\n        ));\n\n        ClientTickEvents.END_CLIENT_TICK.register(client -> {
             WoldModules.tick(client);
             PracticeCombat.tick(client);
-            while (openMenuKey.consumeClick()) {
+            while (openDistanceKey.consumeClick()) {\n                if (client.screen == null) {\n                    client.setScreen(new DistanceSettingsScreen());\n                }\n            }\n            while (openMenuKey.consumeClick()) {
                 if (client.screen == null) {
                     client.setScreen(new FclVisualScreen());
                 } else if (client.screen instanceof FclVisualScreen) {
