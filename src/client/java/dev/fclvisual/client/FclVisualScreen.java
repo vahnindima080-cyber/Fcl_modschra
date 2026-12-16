@@ -30,7 +30,9 @@ public final class FclVisualScreen extends Screen {
         DESCRIPTIONS.put("Aim Indicator", "Visual indicator for the entity under your crosshair. No automatic aiming.");
         DESCRIPTIONS.put("Crosshair Target", "Highlights the entity currently under your crosshair.");
         DESCRIPTIONS.put("Auto Sprint", "Automatically sprint while moving forward and not crouching.");
-        DESCRIPTIONS.put("Remove Hurt Camera", "Disable camera hurt tilt. Rendering hook is not wired in this build.");\n        DESCRIPTIONS.put("Remove Fire Overlay", "Hide the fire overlay. Rendering hook is not wired in this build.");\n        DESCRIPTIONS.put("Remove Particles", "Reduce particle effects. Rendering hook is not wired in this build.");
+        DESCRIPTIONS.put("Remove Hurt Camera", "Disable camera hurt tilt. Rendering hook is not wired in this build.");
+        DESCRIPTIONS.put("Remove Fire Overlay", "Hide the fire overlay. Rendering hook is not wired in this build.");
+        DESCRIPTIONS.put("Remove Particles", "Reduce particle effects. Rendering hook is not wired in this build.");
         DESCRIPTIONS.put("Interface", "Displays the WOLFDLC on-screen information HUD.");
         DESCRIPTIONS.put("Armor HUD", "Shows your armor pieces and their remaining durability.");
         DESCRIPTIONS.put("Potion HUD", "Shows active status effects and their duration.");
@@ -158,9 +160,11 @@ public final class FclVisualScreen extends Screen {
                 selected = name;
                 if (mouseX >= x + w - 65) {
                     if (name.equals("Reset Toggles")) {
-                        enabled.replaceAll((key, value) -> false);\n                        WoldModules.reset();
+                        enabled.replaceAll((key, value) -> false);
+                        WoldModules.reset();
                     } else if (!name.equals("Save Config")) {
-                        enabled.put(name, !enabled.getOrDefault(name, false));\n                        WoldModules.set(name, enabled.get(name));
+                        enabled.put(name, !enabled.getOrDefault(name, false));
+                        WoldModules.set(name, enabled.get(name));
                     }
                 }
                 return true;
@@ -170,7 +174,8 @@ public final class FclVisualScreen extends Screen {
 
         if (!selected.isEmpty() && mouseX >= x + 20 && mouseX <= split - 16
                 && mouseY >= contentTop + 100 && mouseY <= contentTop + 124) {
-            enabled.put(selected, !enabled.getOrDefault(selected, false));\n            WoldModules.set(selected, enabled.get(selected));
+            enabled.put(selected, !enabled.getOrDefault(selected, false));
+            WoldModules.set(selected, enabled.get(selected));
             return true;
         }
         return super.mouseClicked(mouseX, mouseY, button);
