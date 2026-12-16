@@ -2,6 +2,7 @@ package dev.fclvisual.client;
 
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 
 import java.util.LinkedHashMap;
@@ -134,7 +135,7 @@ public final class FclVisualScreen extends Screen {
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (button != 0) return super.mouseClicked(mouseX, mouseY, button);
+        if (button != 0) return super.mouseClicked(click, doubleClick);
         int w = Math.min(590, this.width - 20);
         int h = Math.min(330, this.height - 20);
         int x = (this.width - w) / 2;
