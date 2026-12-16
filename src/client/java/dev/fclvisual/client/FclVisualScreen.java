@@ -134,7 +134,10 @@ public final class FclVisualScreen extends Screen {
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+    public boolean mouseClicked(MouseButtonEvent click, boolean doubleClick) {
+        double mouseX = click.x();
+        double mouseY = click.y();
+        int button = click.button();
         if (button != 0) return super.mouseClicked(click, doubleClick);
         int w = Math.min(590, this.width - 20);
         int h = Math.min(330, this.height - 20);
@@ -179,7 +182,7 @@ public final class FclVisualScreen extends Screen {
             WoldModules.set(selected, enabled.get(selected));
             return true;
         }
-        return super.mouseClicked(mouseX, mouseY, button);
+        return super.mouseClicked(click, doubleClick);
     }
 
     @Override
