@@ -7,12 +7,10 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.Comparator;
 
-/**
- * Local-world practice combat helpers.
- * Deliberately inactive on multiplayer: no network-server combat automation.
- */
+/** Practice combat modules, intentionally restricted to integrated singleplayer worlds. */
 public final class PracticeCombat {
     private static boolean killAuraEnabled;
+    private static boolean aimEnabled;
     private static boolean triggerBotEnabled;
     private static double range = 4.0;
     private static int aps = 8;
@@ -21,40 +19,32 @@ public final class PracticeCombat {
     private PracticeCombat() {}
 
     public static boolean isKillAuraEnabled() { return killAuraEnabled; }
+    public static boolean isAimEnabled() { return aimEnabled; }
     public static boolean isTriggerBotEnabled() { return triggerBotEnabled; }
     public static double getRange() { return range; }
     public static int getAps() { return aps; }
 
     public static void setKillAuraEnabled(boolean value) { killAuraEnabled = value; }
+    public static void setAimEnabled(boolean value) { aimEnabled = value; }
     public static void setTriggerBotEnabled(boolean value) { triggerBotEnabled = value; }
     public static void adjustRange(double delta) { range = Math.max(1.0, Math.min(6.0, range + delta)); }
     public static void adjustAps(int delta) { aps = Math.max(1, Math.min(20, aps + delta)); }
 
     public static void tick(Minecraft client) {
         if (client.player == null || client.level == null || client.gameMode == null) return;
-
-        // These practice modules only operate in an integrated singleplayer world.
         if (client.getSingleplayerServer() == null) {
             ticksUntilAttack = 0;
             return;
         }
-
-        if (!killAuraEnabled && !triggerBotEnabled) return;
-        if (ticksUntilAttack > 0) {
-            ticksUntilAttack--;
-            return;
-        }
-        if (client.player.getAttackStrengthScale(0.5F) < 1.0F) return;
+        if (!killAuraEnabled && !aimEnabled && !triggerBotEnabled) return;
 
         LivingEntity target = null;
-        if (killAuraEnabled) {
+        if (killAuraEnabled || aimEnabled) {
             target = client.level.getEntitiesOfClass(
                     LivingEntity.class,
                     client.player.getBoundingBox().inflate(range),
-                    entity -> entity != client.player
-                            && entity.isAlive()
-                            && !entity.isSpectator()
-                            && client.player.distanceTo(entity) <= range
+                    entity -> entity != client.player && entity.isAlive()
+                            && !entity.isSpectator() && client.player.distanceTo(entity) <= range
             ).stream().min(Comparator.comparingDouble(client.player::distanceTo)).orElse(null);
             if (target != null) rotateToward(client, target);
         } else if (triggerBotEnabled && client.hitResult instanceof EntityHitResult hit
@@ -64,7 +54,12 @@ public final class PracticeCombat {
             target = living;
         }
 
-        if (target != null) {
+        if (!killAuraEnabled && !triggerBotEnabled) return;
+        if (ticksUntilAttack > 0) {
+            ticksUntilAttack--;
+            return;
+        }
+        if (target != null && client.player.getAttackStrengthScale(0.5F) >= 1.0F) {
             client.gameMode.attack(client.player, target);
             client.player.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
             ticksUntilAttack = Math.max(1, 20 / aps);
