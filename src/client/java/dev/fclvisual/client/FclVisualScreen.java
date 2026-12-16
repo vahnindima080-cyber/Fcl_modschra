@@ -20,9 +20,9 @@ public final class FclVisualScreen extends Screen {
     static {
         MODULES.put("PvP", new String[]{"Kill Aura (Practice)", "Trigger Bot (Practice)", "Target HUD", "Aim Indicator", "Crosshair Target"});
         MODULES.put("Move", new String[]{"Auto Sprint"});
-        MODULES.put("Render", new String[]{"Interface", "Armor HUD", "Potion HUD", "Remove Hurt Camera", "Remove Fire Overlay", "Remove Particles"});
-        MODULES.put("Misc", new String[]{"Sound", "Totem Alert", "Elytra Helper", "Auto Armor"});
-        MODULES.put("Visual", new String[]{"Save Config", "Reset Toggles"});
+        MODULES.put("Render", new String[]{"Interface", "Potion HUD", "Armor HUD", "Remove Hurt Camera", "Remove Fire Overlay", "Remove Particles"});
+        MODULES.put("Misc", new String[]{"Auto Totem (Alert)", "Sound", "Elytra Helper", "Auto Armor"});
+        MODULES.put("Visual", new String[]{"Array List", "Coordinates", "Crosshair", "Hit Marker", "Save Config", "Reset Toggles"});
         DESCRIPTIONS.put("Kill Aura (Practice)", "Singleplayer-only nearest-target practice module. Multiplayer worlds are blocked.");
         DESCRIPTIONS.put("Trigger Bot (Practice)", "Singleplayer-only attack when a living entity is under your crosshair.");
         DESCRIPTIONS.put("Target HUD", "Shows the selected target and its health.");
@@ -34,11 +34,15 @@ public final class FclVisualScreen extends Screen {
         DESCRIPTIONS.put("Remove Hurt Camera", "Disable camera hurt tilt. Rendering hook is not wired in this build.");
         DESCRIPTIONS.put("Remove Fire Overlay", "Hide the fire overlay. Rendering hook is not wired in this build.");
         DESCRIPTIONS.put("Remove Particles", "Reduce particle effects. Rendering hook is not wired in this build.");
-        DESCRIPTIONS.put("Interface", "Displays the WOLFDLC on-screen information HUD.");
+        DESCRIPTIONS.put("Interface", "Displays player health and coordinates in the WOLFDLC HUD.");
+        DESCRIPTIONS.put("Array List", "Displays enabled modules in a compact list.");
+        DESCRIPTIONS.put("Coordinates", "Coordinates are displayed in the Interface HUD.");
+        DESCRIPTIONS.put("Crosshair", "Crosshair visual settings.");
+        DESCRIPTIONS.put("Hit Marker", "Hit marker visual settings.");
         DESCRIPTIONS.put("Armor HUD", "Shows your armor pieces and their remaining durability.");
         DESCRIPTIONS.put("Potion HUD", "Shows active status effects and their duration.");
         DESCRIPTIONS.put("Sound", "Client-side sound customization.");
-        DESCRIPTIONS.put("Totem Alert", "Warns when a totem is available or your health is low.");
+        DESCRIPTIONS.put("Auto Totem (Alert)", "Low-health and totem inventory alert. Automatic offhand swapping is not implemented yet.");
         DESCRIPTIONS.put("Elytra Helper", "Quick-swap helper for elytra and chestplate.");
         DESCRIPTIONS.put("Auto Armor", "Armor management helper. More settings will be added later.");
         DESCRIPTIONS.put("Save Config", "Save the current WOLFDLC settings.");
@@ -50,6 +54,14 @@ public final class FclVisualScreen extends Screen {
         for (String[] names : MODULES.values()) {
             for (String name : names) enabled.put(name, false);
         }
+        enabled.put("Kill Aura (Practice)", PracticeCombat.isKillAuraEnabled());
+        enabled.put("Trigger Bot (Practice)", PracticeCombat.isTriggerBotEnabled());
+        enabled.put("Auto Sprint", WoldModules.autoSprint);
+        enabled.put("Interface", WoldModules.interfaceHud);
+        enabled.put("Armor HUD", WoldModules.armorHud);
+        enabled.put("Potion HUD", WoldModules.potionHud);
+        enabled.put("Elytra Helper", WoldModules.elytraHelper);
+        enabled.put("Auto Armor", WoldModules.autoArmor);
     }
 
     @Override
@@ -94,8 +106,13 @@ public final class FclVisualScreen extends Screen {
             boolean state = enabled.getOrDefault(selected, false);
             g.fill(x + 20, contentTop + 100, split - 16, contentTop + 124, state ? 0xFF686868 : 0xFF353535);
             g.drawCenteredString(this.font, state ? "ENABLED" : "DISABLED", (x + 20 + split - 16) / 2, contentTop + 108, 0xFFFFFFFF);
-            g.drawString(this.font, "More options will appear", x + 21, contentTop + 139, 0xFF888888, false);
-            g.drawString(this.font, "here as modules are added.", x + 21, contentTop + 152, 0xFF888888, false);
+            if (selected.startsWith("Kill Aura") || selected.startsWith("Trigger Bot")) {
+                g.drawString(this.font, "Range: " + PracticeCombat.getRange() + "  [-] [+]", x + 21, contentTop + 142, 0xFFE0E0E0, false);
+                g.drawString(this.font, "APS: " + PracticeCombat.getAps() + "  [-] [+]", x + 21, contentTop + 158, 0xFFE0E0E0, false);
+                g.drawString(this.font, "Singleplayer only", x + 21, contentTop + 176, 0xFF999999, false);
+            } else {
+                g.drawString(this.font, "Module settings", x + 21, contentTop + 139, 0xFF888888, false);
+            }
         }
 
         g.drawString(this.font, category.toUpperCase() + " MODULES", split + 13, contentTop + 12, 0xFFCCCCCC, false);
@@ -181,6 +198,16 @@ public final class FclVisualScreen extends Screen {
             enabled.put(selected, !enabled.getOrDefault(selected, false));
             WoldModules.set(selected, enabled.get(selected));
             return true;
+        }
+        if ((selected.startsWith("Kill Aura") || selected.startsWith("Trigger Bot")) && mouseX >= x + 20 && mouseX <= split - 16) {
+            if (mouseY >= contentTop + 132 && mouseY <= contentTop + 148) {
+                PracticeCombat.adjustRange(mouseX < x + 105 ? -0.5 : 0.5);
+                return true;
+            }
+            if (mouseY >= contentTop + 149 && mouseY <= contentTop + 166) {
+                PracticeCombat.adjustAps(mouseX < x + 105 ? -1 : 1);
+                return true;
+            }
         }
         return super.mouseClicked(click, doubleClick);
     }
