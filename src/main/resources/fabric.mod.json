@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "fclvisualclient",
+  "version": "${version}",
+  "name": "FCL Visual Client",
+  "description": "A client-side visual settings mod for Minecraft.",
+  "authors": ["FCL Visual Client Team"],
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": []
+  },
+  "depends": {
+    "fabricloader": ">=0.18.0",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
