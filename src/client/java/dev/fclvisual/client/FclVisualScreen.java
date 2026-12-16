@@ -19,7 +19,7 @@ public final class FclVisualScreen extends Screen {
     static {
         MODULES.put("PvP", new String[]{"Kill Aura (Practice)", "Trigger Bot (Practice)", "Target HUD", "Aim Indicator", "Crosshair Target"});
         MODULES.put("Move", new String[]{"Auto Sprint"});
-        MODULES.put("Render", new String[]{"Removals", "Interface", "Armor HUD", "Potion HUD"});
+        MODULES.put("Render", new String[]{"Interface", "Armor HUD", "Potion HUD", "Remove Hurt Camera", "Remove Fire Overlay", "Remove Particles"});
         MODULES.put("Misc", new String[]{"Sound", "Totem Alert", "Elytra Helper", "Auto Armor"});
         MODULES.put("Visual", new String[]{"Save Config", "Reset Toggles"});
         DESCRIPTIONS.put("Kill Aura (Practice)", "Singleplayer-only nearest-target practice module. Multiplayer worlds are blocked.");
@@ -29,8 +29,8 @@ public final class FclVisualScreen extends Screen {
         DESCRIPTIONS.put("Reset Toggles", "Turn off all module switches.");
         DESCRIPTIONS.put("Aim Indicator", "Visual indicator for the entity under your crosshair. No automatic aiming.");
         DESCRIPTIONS.put("Crosshair Target", "Highlights the entity currently under your crosshair.");
-        DESCRIPTIONS.put("Auto Sprint", "Sprint assistance. Behaviour will be added in a later update.");
-        DESCRIPTIONS.put("Removals", "Choose visual effects to hide: hurt camera, fire overlay, particles and more.");
+        DESCRIPTIONS.put("Auto Sprint", "Automatically sprint while moving forward and not crouching.");
+        DESCRIPTIONS.put("Remove Hurt Camera", "Disable camera hurt tilt. Rendering hook is not wired in this build.");\n        DESCRIPTIONS.put("Remove Fire Overlay", "Hide the fire overlay. Rendering hook is not wired in this build.");\n        DESCRIPTIONS.put("Remove Particles", "Reduce particle effects. Rendering hook is not wired in this build.");
         DESCRIPTIONS.put("Interface", "Displays the WOLFDLC on-screen information HUD.");
         DESCRIPTIONS.put("Armor HUD", "Shows your armor pieces and their remaining durability.");
         DESCRIPTIONS.put("Potion HUD", "Shows active status effects and their duration.");
@@ -158,9 +158,9 @@ public final class FclVisualScreen extends Screen {
                 selected = name;
                 if (mouseX >= x + w - 65) {
                     if (name.equals("Reset Toggles")) {
-                        enabled.replaceAll((key, value) -> false);
+                        enabled.replaceAll((key, value) -> false);\n                        WoldModules.reset();
                     } else if (!name.equals("Save Config")) {
-                        enabled.put(name, !enabled.getOrDefault(name, false));
+                        enabled.put(name, !enabled.getOrDefault(name, false));\n                        WoldModules.set(name, enabled.get(name));
                     }
                 }
                 return true;
@@ -170,7 +170,7 @@ public final class FclVisualScreen extends Screen {
 
         if (!selected.isEmpty() && mouseX >= x + 20 && mouseX <= split - 16
                 && mouseY >= contentTop + 100 && mouseY <= contentTop + 124) {
-            enabled.put(selected, !enabled.getOrDefault(selected, false));
+            enabled.put(selected, !enabled.getOrDefault(selected, false));\n            WoldModules.set(selected, enabled.get(selected));
             return true;
         }
         return super.mouseClicked(mouseX, mouseY, button);
