@@ -27,7 +27,7 @@ public final class FclVisualClient implements ClientModInitializer {
                 category
         ));
 
-        ClientTickEvents.END_CLIENT_TICK.register(client -> {
+        ClientTickEvents.END_CLIENT_TICK.register(client -> {\n            PracticeCombat.tick(client);
             while (openMenuKey.consumeClick()) {
                 if (client.screen == null) {
                     client.setScreen(new FclVisualScreen());
