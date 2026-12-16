@@ -4,39 +4,172 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
+import java.util.LinkedHashMap;
+import java.util.Map;
+
 public final class FclVisualScreen extends Screen {
+    private static final String[] CATEGORIES = {"PvP", "Move", "Render", "Misc", "Config"};
+    private static final Map<String, String[]> MODULES = new LinkedHashMap<>();
+    private static final Map<String, String> DESCRIPTIONS = new LinkedHashMap<>();
+    private final Map<String, Boolean> enabled = new LinkedHashMap<>();
+    private String category = "Render";
+    private String selected = "";
+    private float openProgress = 0.0f;
+
+    static {
+        MODULES.put("PvP", new String[]{"Target HUD", "Aim Indicator", "Crosshair Target"});
+        MODULES.put("Move", new String[]{"Auto Sprint"});
+        MODULES.put("Render", new String[]{"Removals", "Interface", "Armor HUD", "Potion HUD"});
+        MODULES.put("Misc", new String[]{"Sound", "Totem Alert", "Elytra Helper", "Auto Armor"});
+        MODULES.put("Config", new String[]{"Save Config", "Reset Toggles"});
+        DESCRIPTIONS.put("Target HUD", "Shows the selected target and its health.");
+        DESCRIPTIONS.put("Aim Indicator", "Visual indicator for the entity under your crosshair. No automatic aiming.");
+        DESCRIPTIONS.put("Crosshair Target", "Highlights the entity currently under your crosshair.");
+        DESCRIPTIONS.put("Auto Sprint", "Sprint assistance. Behaviour will be added in a later update.");
+        DESCRIPTIONS.put("Removals", "Choose visual effects to hide: hurt camera, fire overlay, particles and more.");
+        DESCRIPTIONS.put("Interface", "Displays the WOLFDLC on-screen information HUD.");
+        DESCRIPTIONS.put("Armor HUD", "Shows your armor pieces and their remaining durability.");
+        DESCRIPTIONS.put("Potion HUD", "Shows active status effects and their duration.");
+        DESCRIPTIONS.put("Sound", "Client-side sound customization.");
+        DESCRIPTIONS.put("Totem Alert", "Warns when a totem is available or your health is low.");
+        DESCRIPTIONS.put("Elytra Helper", "Quick-swap helper for elytra and chestplate.");
+        DESCRIPTIONS.put("Auto Armor", "Armor management helper. More settings will be added later.");
+        DESCRIPTIONS.put("Save Config", "Save the current WOLFDLC settings.");
+        DESCRIPTIONS.put("Reset Toggles", "Turn off all module switches.");
+    }
+
     public FclVisualScreen() {
-        super(Component.literal("FCL Visual Client"));
+        super(Component.literal("WOLFDLC"));
+        for (String[] names : MODULES.values()) {
+            for (String name : names) enabled.put(name, false);
+        }
     }
 
     @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        int panelWidth = Math.min(360, this.width - 32);
-        int panelHeight = Math.min(230, this.height - 32);
-        int left = (this.width - panelWidth) / 2;
-        int top = (this.height - panelHeight) / 2;
-        int right = left + panelWidth;
-        int bottom = top + panelHeight;
+    public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+        openProgress = Math.min(1.0f, openProgress + 0.16f);
+        int w = Math.min(590, this.width - 20);
+        int h = Math.min(330, this.height - 20);
+        int x = (this.width - w) / 2;
+        int y = (this.height - h) / 2 + (int)((1.0f - openProgress) * 18);
+        int split = x + 205;
+        int bottom = y + h;
 
-        graphics.fill(0, 0, this.width, this.height, 0x99060912);
-        graphics.fill(left, top, right, bottom, 0xFF111827);
-        graphics.fill(left, top, right, top + 3, 0xFF2583F5);
+        g.fill(0, 0, this.width, this.height, 0x99000000);
+        g.fill(x, y, x + w, bottom, 0xF0181818);
+        g.fill(x, y, x + w, y + 2, 0xFF777777);
+        g.drawString(this.font, "WOLFDLC", x + 14, y + 12, 0xFFFFFFFF, false);
+        g.drawString(this.font, "CLIENT  /  0.2.0", x + w - 112, y + 12, 0xFF999999, false);
+        g.fill(x + 12, y + 31, x + w - 12, y + 32, 0xFF454545);
 
-        graphics.drawString(this.font, "FCL VISUAL CLIENT", left + 18, top + 17, 0xFFFFFFFF, false);
-        graphics.drawString(this.font, "Version 0.1.1  |  Right Shift - close", left + 18, top + 34, 0xFF9CA3AF, false);
-        graphics.fill(left + 16, top + 55, right - 16, top + 56, 0xFF334155);
+        int tabX = x + 12;
+        int tabY = y + 42;
+        for (String tab : CATEGORIES) {
+            int tw = tab.equals("Render") ? 72 : 65;
+            boolean active = tab.equals(category);
+            g.fill(tabX, tabY, tabX + tw - 4, tabY + 22, active ? 0xFF666666 : 0xFF292929);
+            g.drawCenteredString(this.font, tab, tabX + (tw - 4) / 2, tabY + 7, active ? 0xFFFFFFFF : 0xFFAAAAAA);
+            tabX += tw;
+        }
 
-        graphics.drawString(this.font, "VISUAL SETTINGS", left + 18, top + 70, 0xFF60A5FA, false);
-        graphics.drawString(this.font, "Weather override", left + 22, top + 96, 0xFFE5E7EB, false);
-        graphics.drawString(this.font, "Coming soon", right - 105, top + 96, 0xFF9CA3AF, false);
-        graphics.drawString(this.font, "Sky customization", left + 22, top + 122, 0xFFE5E7EB, false);
-        graphics.drawString(this.font, "Coming soon", right - 105, top + 122, 0xFF9CA3AF, false);
-        graphics.drawString(this.font, "Hand position", left + 22, top + 148, 0xFFE5E7EB, false);
-        graphics.drawString(this.font, "Coming soon", right - 105, top + 148, 0xFF9CA3AF, false);
+        int contentTop = y + 76;
+        g.fill(x + 10, contentTop, split - 5, bottom - 12, 0xFF202020);
+        g.fill(split, contentTop, x + w - 10, bottom - 12, 0xFF202020);
+        g.drawString(this.font, selected.isEmpty() ? "MODULE SETTINGS" : selected.toUpperCase(), x + 21, contentTop + 12, 0xFFCCCCCC, false);
 
-        graphics.fill(left + 16, bottom - 42, right - 16, bottom - 41, 0xFF334155);
-        graphics.drawCenteredString(this.font, "Client-side visual mod for Fabric", this.width / 2, bottom - 27, 0xFF9CA3AF);
-        super.render(graphics, mouseX, mouseY, partialTick);
+        if (selected.isEmpty()) {
+            g.drawString(this.font, "Select a module", x + 21, contentTop + 39, 0xFFFFFFFF, false);
+            g.drawString(this.font, "to view its settings.", x + 21, contentTop + 52, 0xFF999999, false);
+            g.drawString(this.font, "All modules start disabled.", x + 21, contentTop + 78, 0xFF999999, false);
+        } else {
+            String description = DESCRIPTIONS.getOrDefault(selected, "WOLFDLC module settings.");
+            drawWrapped(g, description, x + 21, contentTop + 39, 166, 0xFFBBBBBB);
+            boolean state = enabled.getOrDefault(selected, false);
+            g.fill(x + 20, contentTop + 100, split - 16, contentTop + 124, state ? 0xFF686868 : 0xFF353535);
+            g.drawCenteredString(this.font, state ? "ENABLED" : "DISABLED", (x + 20 + split - 16) / 2, contentTop + 108, 0xFFFFFFFF);
+            g.drawString(this.font, "More options will appear", x + 21, contentTop + 139, 0xFF888888, false);
+            g.drawString(this.font, "here as modules are added.", x + 21, contentTop + 152, 0xFF888888, false);
+        }
+
+        g.drawString(this.font, category.toUpperCase() + " MODULES", split + 13, contentTop + 12, 0xFFCCCCCC, false);
+        String[] names = MODULES.getOrDefault(category, new String[0]);
+        int rowY = contentTop + 32;
+        for (String name : names) {
+            boolean state = enabled.getOrDefault(name, false);
+            boolean isSelected = name.equals(selected);
+            int rowLeft = split + 10;
+            int rowRight = x + w - 20;
+            g.fill(rowLeft, rowY, rowRight, rowY + 27, isSelected ? 0xFF414141 : 0xFF2B2B2B);
+            g.drawString(this.font, name, rowLeft + 9, rowY + 10, 0xFFE5E5E5, false);
+            int toggleColor = state ? 0xFFAAAAAA : 0xFF555555;
+            g.fill(rowRight - 35, rowY + 7, rowRight - 9, rowY + 20, toggleColor);
+            g.fill(state ? rowRight - 18 : rowRight - 33, rowY + 9, state ? rowRight - 11 : rowRight - 26, rowY + 18, 0xFFFFFFFF);
+            rowY += 32;
+        }
+        g.drawString(this.font, "RIGHT SHIFT  •  CLOSE", x + 14, bottom - 22, 0xFF777777, false);
+        super.render(g, mouseX, mouseY, partialTick);
+    }
+
+    private void drawWrapped(GuiGraphics g, String text, int x, int y, int maxWidth, int color) {
+        StringBuilder line = new StringBuilder();
+        int yy = y;
+        for (String word : text.split(" ")) {
+            String candidate = line.isEmpty() ? word : line + " " + word;
+            if (this.font.width(candidate) > maxWidth && !line.isEmpty()) {
+                g.drawString(this.font, line.toString(), x, yy, color, false);
+                line = new StringBuilder(word);
+                yy += 12;
+            } else {
+                line = new StringBuilder(candidate);
+            }
+        }
+        if (!line.isEmpty()) g.drawString(this.font, line.toString(), x, yy, color, false);
+    }
+
+    @Override
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (button != 0) return super.mouseClicked(mouseX, mouseY, button);
+        int w = Math.min(590, this.width - 20);
+        int h = Math.min(330, this.height - 20);
+        int x = (this.width - w) / 2;
+        int y = (this.height - h) / 2;
+        int tabX = x + 12;
+        int tabY = y + 42;
+        for (String tab : CATEGORIES) {
+            int tw = tab.equals("Render") ? 72 : 65;
+            if (mouseX >= tabX && mouseX <= tabX + tw - 4 && mouseY >= tabY && mouseY <= tabY + 22) {
+                category = tab;
+                selected = "";
+                return true;
+            }
+            tabX += tw;
+        }
+
+        int split = x + 205;
+        int contentTop = y + 76;
+        String[] names = MODULES.getOrDefault(category, new String[0]);
+        int rowY = contentTop + 32;
+        for (String name : names) {
+            if (mouseX >= split + 10 && mouseX <= x + w - 20 && mouseY >= rowY && mouseY <= rowY + 27) {
+                selected = name;
+                if (mouseX >= x + w - 65) {
+                    if (name.equals("Reset Toggles")) {
+                        enabled.replaceAll((key, value) -> false);
+                    } else if (!name.equals("Save Config")) {
+                        enabled.put(name, !enabled.getOrDefault(name, false));
+                    }
+                }
+                return true;
+            }
+            rowY += 32;
+        }
+
+        if (!selected.isEmpty() && mouseX >= x + 20 && mouseX <= split - 16
+                && mouseY >= contentTop + 100 && mouseY <= contentTop + 124) {
+            enabled.put(selected, !enabled.getOrDefault(selected, false));
+            return true;
+        }
+        return super.mouseClicked(mouseX, mouseY, button);
     }
 
     @Override
