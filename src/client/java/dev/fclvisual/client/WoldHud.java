@@ -5,6 +5,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.phys.EntityHitResult;
 
 public final class WoldHud {
@@ -46,7 +47,8 @@ public final class WoldHud {
                         int top = client.getWindow().getGuiScaledHeight() - 38;
                         graphics.fill(left - 3, top - 3, left + 145, top + 30, 0x990D0D0D);
                         int index = 0;
-                        for (ItemStack stack : client.player.getArmorSlots()) {
+                        for (EquipmentSlot slot : new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET}) {
+                            ItemStack stack = client.player.getItemBySlot(slot);
                             if (!stack.isEmpty()) {
                                 int remaining = stack.isDamageableItem()
                                         ? stack.getMaxDamage() - stack.getDamageValue() : 0;
