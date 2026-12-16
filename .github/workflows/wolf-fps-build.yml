@@ -5,6 +5,8 @@ on:
     paths:
       - "wolf-fps-mod/**"
       - ".github/workflows/wolf-fps-build.yml"
+  pull_request:
+    branches: [ "main" ]
   workflow_dispatch:
 permissions:
   contents: read
