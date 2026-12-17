@@ -5,10 +5,11 @@ import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
 import org.lwjgl.glfw.GLFW;
+import net.minecraft.util.Identifier;
 public final class RoseZeroClient implements ClientModInitializer {
     private KeyBinding openGui;
     @Override public void onInitializeClient() {
-        openGui = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.rosezero.open_gui", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_SHIFT, "category.rosezero.main"));
+        openGui = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.rosezero.open_gui", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_SHIFT, KeyBinding.Category.create(Identifier.of("rosezero", "main")));
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (openGui.wasPressed()) {
                 if (client.currentScreen instanceof RoseZeroScreen) client.setScreen(null);
