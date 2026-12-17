@@ -9,7 +9,7 @@ import net.minecraft.util.Identifier;
 public final class RoseZeroClient implements ClientModInitializer {
     private KeyBinding openGui;
     @Override public void onInitializeClient() {
-        openGui = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.rosezero.open_gui", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_SHIFT, KeyBinding.Category.create(Identifier.of("rosezero", "main")));
+        openGui = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.rosezero.open_gui", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_SHIFT, KeyBinding.Category.create(Identifier.of("rosezero", "main"))));
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (openGui.wasPressed()) {
                 if (client.currentScreen instanceof RoseZeroScreen) client.setScreen(null);
