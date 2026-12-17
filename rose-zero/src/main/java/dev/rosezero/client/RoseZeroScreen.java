@@ -1,6 +1,7 @@
 package dev.rosezero.client;
 
 import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.text.Text;
 
@@ -165,7 +166,10 @@ public final class RoseZeroScreen extends Screen {
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+    public boolean mouseClicked(Click click, boolean doubled) {
+        double mouseX = click.x();
+        double mouseY = click.y();
+        int button = click.button();
         int w = Math.min(PANEL_W, width - 16);
         int h = Math.min(PANEL_H, height - 16);
         int x = panelX;
@@ -202,23 +206,23 @@ public final class RoseZeroScreen extends Screen {
                 return true;
             }
         }
-        return super.mouseClicked(mouseX, mouseY, button);
+        return super.mouseClicked(click, doubled);
     }
 
     @Override
-    public boolean mouseDragged(double mouseX, double mouseY, int button, double deltaX, double deltaY) {
-        if (dragging && button == 0) {
-            panelX = (int) mouseX - dragX;
-            panelY = (int) mouseY - dragY;
+    public boolean mouseDragged(Click click, double offsetX, double offsetY) {
+        if (dragging && click.button() == 0) {
+            panelX += (int) Math.round(offsetX);
+            panelY += (int) Math.round(offsetY);
             return true;
         }
-        return super.mouseDragged(mouseX, mouseY, button, deltaX, deltaY);
+        return super.mouseDragged(click, offsetX, offsetY);
     }
 
     @Override
-    public boolean mouseReleased(double mouseX, double mouseY, int button) {
-        if (button == 0) dragging = false;
-        return super.mouseReleased(mouseX, mouseY, button);
+    public boolean mouseReleased(Click click) {
+        if (click.button() == 0) dragging = false;
+        return super.mouseReleased(click);
     }
 
     @Override
