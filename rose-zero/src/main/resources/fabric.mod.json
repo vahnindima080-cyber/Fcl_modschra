@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "rosezero",
+  "version": "${version}",
+  "name": "ROSE / ZERO",
+  "description": "A touch-friendly visual client interface for Fabric.",
+  "authors": ["ROSE / ZERO"],
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": { "client": ["dev.rosezero.client.RoseZeroClient"] },
+  "depends": { "fabricloader": ">=0.18.0", "minecraft": "~1.21.11", "java": ">=21", "fabric-api": "*" }
+}
