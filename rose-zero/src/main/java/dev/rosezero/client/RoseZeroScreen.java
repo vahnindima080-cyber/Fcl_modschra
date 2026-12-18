@@ -4,6 +4,7 @@ import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.text.Style;
+import net.minecraft.text.StyleSpriteSource;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 
@@ -30,7 +31,7 @@ public final class RoseZeroScreen extends Screen {
     }
 
     private void label(DrawContext ctx, String value, int x, int y, int color) {
-        Text text = Text.literal(value).setStyle(Style.EMPTY.withFont(FONT));
+        Text text = Text.literal(value).setStyle(Style.EMPTY.withFont(new StyleSpriteSource.Font(FONT)));
         ctx.drawText(textRenderer, text, x, y, color, false);
     }
 
