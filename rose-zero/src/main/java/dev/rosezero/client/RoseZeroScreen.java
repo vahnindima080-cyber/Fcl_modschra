@@ -255,7 +255,7 @@ public final class RoseZeroScreen extends Screen {
             int sideW = Math.min(132, Math.min(PANEL_W, width - 16) / 3);
             int contentX = panelX + sideW + 12, contentW = Math.min(PANEL_W, width - 16) - sideW - 24;
             for (String spec : settingSpecs(selected)) {
-                String[] p = spec.split("\\\\|", 3);
+                String[] p = spec.split("\\|", 3);
                 if (p[0].equals(adjustingSetting)) {
                     updateSelectedSlider(click.x(), contentX, contentW, p);
                     return true;
