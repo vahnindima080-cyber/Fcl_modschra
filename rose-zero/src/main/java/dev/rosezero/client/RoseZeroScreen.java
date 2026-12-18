@@ -3,7 +3,9 @@ package dev.rosezero.client;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.text.Style;
 import net.minecraft.text.Text;
+import net.minecraft.util.Identifier;
 
 import java.util.HashMap;
 import java.util.List;
@@ -12,61 +14,42 @@ import java.util.Map;
 public final class RoseZeroScreen extends Screen {
     private static final int PANEL_W = 570;
     private static final int PANEL_H = 340;
-    private static final List<String> CATEGORIES = List.of(
-            "Combat", "Render", "HUD", "Utility", "NoRender", "Misc", "Config"
-    );
+    private static final Identifier FONT = Identifier.of("rosezero", "default");
+    private static final List<String> CATEGORIES = List.of("Combat", "Render", "HUD", "Utility", "NoRender", "Misc", "Config");
 
-    private static final Map<String, String> DESCRIPTIONS = Map.ofEntries(
-            Map.entry("TriggerBot", "Practice trigger helper (toggle only in this build)."),
-            Map.entry("Jump Reset", "Practice movement helper."),
-            Map.entry("WTap", "Practice sprint-reset helper."),
-            Map.entry("ReachSwap", "Switches configured reach profiles."),
-            Map.entry("Target ESP", "Highlights nearby player entities."),
-            Map.entry("Fullbright", "Raises world brightness."),
-            Map.entry("Tracers", "Draws lines toward player entities."),
-            Map.entry("Nametags", "Improves player name labels."),
-            Map.entry("Glow", "Adds an outline to selected entities."),
-            Map.entry("Chams", "Changes entity rendering style."),
-            Map.entry("HitColor", "Changes the hit flash color."),
-            Map.entry("Trail", "Shows a short movement trail."),
-            Map.entry("Watermark", "Displays the ROSE / ZERO watermark."),
-            Map.entry("ArrayList", "Shows enabled modules on screen."),
-            Map.entry("Coordinates", "Displays current coordinates."),
-            Map.entry("TargetHUD", "Displays information about a selected target."),
-            Map.entry("Armor HUD", "Displays equipped armor."),
-            Map.entry("FPS / Ping", "Displays performance and connection data."),
-            Map.entry("AutoEat", "Food reminder / automatic eating setting."),
-            Map.entry("AutoTotem", "Totem status helper."),
-            Map.entry("AutoSprint", "Sprint convenience setting."),
-            Map.entry("AutoRespawn", "Respawn convenience setting."),
-            Map.entry("AutoTool", "Tool selection helper."),
-            Map.entry("Fire Overlay", "Hides the fire overlay."),
-            Map.entry("Hurt Camera", "Reduces hurt-camera shake."),
-            Map.entry("Particles", "Reduces selected particle effects."),
-            Map.entry("Rain / Snow", "Hides weather rendering."),
-            Map.entry("Fog", "Reduces fog rendering."),
-            Map.entry("Explosion Flash", "Hides explosion flash effects."),
-            Map.entry("Underwater Overlay", "Reduces underwater overlay effects.")
-    );
-
-    private final Map<String, Boolean> enabled = new HashMap<>();
+    private final Map<String, String> values = new HashMap<>();
     private String category = "Render";
     private String selected = "";
-    private int panelX;
-    private int panelY;
-    private int dragX;
-    private int dragY;
-    private boolean dragging;
+    private int panelX, panelY;
+    private boolean dragging, adjustingSlider;
 
     public RoseZeroScreen() {
         super(Text.literal("ROSE / ZERO"));
-        enabled.putAll(RoseZeroConfig.load());
+        values.putAll(RoseZeroConfig.load());
+    }
+
+    private void label(DrawContext ctx, String value, int x, int y, int color) {
+        Text text = Text.literal(value).setStyle(Style.EMPTY.withFont(FONT));
+        ctx.drawText(textRenderer, text, x, y, color, false);
+    }
+
+    private boolean enabled(String module) {
+        return Boolean.parseBoolean(values.getOrDefault("enabled." + module, "false"));
+    }
+
+    private void set(String key, String value) {
+        values.put(key, value);
+        RoseZeroConfig.save(values);
+    }
+
+    private int number(String key, int fallback) {
+        try { return Integer.parseInt(values.getOrDefault(key, Integer.toString(fallback))); }
+        catch (NumberFormatException ignored) { return fallback; }
     }
 
     @Override
     protected void init() {
-        int w = Math.min(PANEL_W, width - 16);
-        int h = Math.min(PANEL_H, height - 16);
+        int w = Math.min(PANEL_W, width - 16), h = Math.min(PANEL_H, height - 16);
         panelX = Math.max(8, (width - w) / 2);
         panelY = Math.max(8, (height - h) / 2);
     }
@@ -74,20 +57,18 @@ public final class RoseZeroScreen extends Screen {
     @Override
     public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
         ctx.fill(0, 0, width, height, 0x66090010);
-        int w = Math.min(PANEL_W, width - 16);
-        int h = Math.min(PANEL_H, height - 16);
+        int w = Math.min(PANEL_W, width - 16), h = Math.min(PANEL_H, height - 16);
         int x = Math.max(8, Math.min(panelX, width - w - 8));
         int y = Math.max(8, Math.min(panelY, height - h - 8));
-        panelX = x;
-        panelY = y;
+        panelX = x; panelY = y;
 
         ctx.fill(x - 3, y - 3, x + w + 3, y + h + 3, 0x44F2A9CC);
         ctx.fill(x, y, x + w, y + h, 0xE817171E);
         ctx.fill(x, y, x + w, y + 38, 0xEE211D27);
         ctx.fill(x, y, x + w, y + 1, 0x99F1C9DD);
-        ctx.drawText(textRenderer, "✿  ROSE / ZERO", x + 16, y + 12, 0xFFF7EAF1, false);
-        ctx.drawText(textRenderer, "VISUAL CLIENT  ·  0.1.0", x + 142, y + 13, 0xFFBBAAB7, false);
-        ctx.drawText(textRenderer, "RIGHT SHIFT  ·  CLOSE", x + w - 142, y + 13, 0xFFF0DCE7, false);
+        label(ctx, "ROSE / ZERO", x + 16, y + 12, 0xFFF7EAF1);
+        label(ctx, "CLIENT  /  0.2.0", x + 145, y + 13, 0xFFBBAAB7);
+        label(ctx, "RIGHT SHIFT  ·  CLOSE", x + w - 145, y + 13, 0xFFF0DCE7);
 
         int sideW = Math.min(132, w / 3);
         ctx.fill(x + 8, y + 46, x + sideW, y + h - 10, 0x663B303D);
@@ -95,127 +76,211 @@ public final class RoseZeroScreen extends Screen {
         for (String cat : CATEGORIES) {
             boolean active = cat.equals(category);
             if (active) {
-                ctx.fill(x + 13, cy - 5, x + sideW - 5, cy + 17, 0x88D58BAF);
+                ctx.fill(x + 13, cy - 5, x + sideW - 5, cy + 19, 0x88D58BAF);
                 ctx.fill(x + 13, cy - 5, x + 16, cy + 19, 0xFFFFD8E9);
             }
-            ctx.drawText(textRenderer, cat, x + 25, cy + 2,
-                    active ? 0xFFEAC6D9 : 0xFFBDB4BF, false);
+            label(ctx, cat, x + 25, cy + 2, active ? 0xFFEAC6D9 : 0xFFBDB4BF);
             cy += 30;
         }
 
         int contentX = x + sideW + 12;
         int contentW = w - sideW - 24;
-        ctx.drawText(textRenderer, category, contentX + 4, y + 52, 0xFFFFF3F8, false);
-        ctx.drawText(textRenderer, "Tap a card to enable / disable", contentX + 4, y + 67, 0xFFB7AAB5, false);
-
-        List<String> modules = modulesFor(category);
-        int cardW = (contentW - 16) / 2;
-        int rowH = 54;
-        int startY = y + 86;
-        String hovered = null;
-        for (int i = 0; i < modules.size(); i++) {
-            int col = i % 2;
-            int row = i / 2;
-            int cx = contentX + col * (cardW + 8);
-            int top = startY + row * rowH;
-            String name = modules.get(i);
-            boolean on = enabled.getOrDefault(name, false);
-            boolean over = mouseX >= cx && mouseX <= cx + cardW
-                    && mouseY >= top && mouseY <= top + 47;
-            if (over) hovered = name;
-
-            ctx.fill(cx, top, cx + cardW, top + 54, on ? 0xCC473747 : 0xAA292630);
-            ctx.fill(cx, top, cx + 2, top + 54, on ? 0xFFFFD8E9 : 0x665E5360);
-            ctx.drawText(textRenderer, name, cx + 12, top + 7, 0xFFF8F1F6, false);
-            ctx.drawText(textRenderer, on ? "ENABLED" : "DISABLED", cx + 12, top + 26,
-                    on ? 0xFFFFCDE2 : 0xFFB8ABB6, false);
-            ctx.fill(cx + cardW - 34, top + 15, cx + cardW - 12, top + 28,
-                    on ? 0xFFE8B6CF : 0xFF5A505C);
-            ctx.fill(on ? cx + cardW - 21 : cx + cardW - 31, top + 17,
-                    on ? cx + cardW - 13 : cx + cardW - 23, top + 25, 0xFFF9F2F6);
+        if (!selected.isEmpty() && !selected.equals("Config")) {
+            renderSettings(ctx, contentX, contentW, y, h, mouseX, mouseY);
+        } else {
+            label(ctx, category, contentX + 4, y + 52, 0xFFFFF3F8);
+            label(ctx, "Select a card to open its settings", contentX + 4, y + 67, 0xFFB7AAB5);
+            List<String> modules = modulesFor(category);
+            int cardW = (contentW - 8) / 2;
+            int rowH = 54, startY = y + 86;
+            for (int i = 0; i < modules.size(); i++) {
+                int col = i % 2, row = i / 2;
+                int cx = contentX + col * (cardW + 8), top = startY + row * rowH;
+                String name = modules.get(i);
+                boolean on = enabled(name);
+                ctx.fill(cx, top, cx + cardW, top + 47, on ? 0xCC473747 : 0xAA292630);
+                ctx.fill(cx, top, cx + 2, top + 47, on ? 0xFFFFD8E9 : 0x665E5360);
+                label(ctx, name, cx + 11, top + 7, 0xFFF8F1F6);
+                label(ctx, on ? "ON" : "OFF", cx + 11, top + 26, on ? 0xFFFFCDE2 : 0xFFB8ABB6);
+                ctx.fill(cx + cardW - 34, top + 15, cx + cardW - 12, top + 28, on ? 0xFFE8B6CF : 0xFF5A505C);
+                ctx.fill(on ? cx + cardW - 21 : cx + cardW - 31, top + 17,
+                        on ? cx + cardW - 13 : cx + cardW - 23, top + 25, 0xFFF9F2F6);
+                label(ctx, "›", cx + cardW - 49, top + 15, 0xFFD8C9D3);
+            }
         }
 
         int footerY = y + h - 25;
         ctx.fill(contentX, footerY - 5, x + w - 12, footerY + 18, 0x662D2731);
-        ctx.drawText(textRenderer, "ROSE / ZERO  ·  TOUCH READY", contentX + 10, footerY + 2,
-                0xFFEAC6D9, false);
-
-        if (hovered != null) {
-            String description = DESCRIPTIONS.getOrDefault(hovered, "Client module setting.");
-            int tipW = Math.min(textRenderer.getWidth(description) + 14, width - 12);
-            int tipX = Math.max(6, Math.min(mouseX + 10, width - tipW - 6));
-            int tipY = Math.max(6, Math.min(mouseY + 12, height - 24));
-            ctx.fill(tipX, tipY, tipX + tipW, tipY + 18, 0xF02B252F);
-            ctx.drawText(textRenderer, description, tipX + 7, tipY + 5, 0xFFF7EAF1, false);
-        }
+        label(ctx, "ROSE / ZERO   ·   TOUCH READY", contentX + 10, footerY + 2, 0xFFEAC6D9);
         super.render(ctx, mouseX, mouseY, delta);
+    }
+
+    private void renderSettings(DrawContext ctx, int contentX, int contentW, int y, int h, int mouseX, int mouseY) {
+        label(ctx, "‹  BACK", contentX + 4, y + 52, 0xFFEAC6D9);
+        label(ctx, selected, contentX + 4, y + 76, 0xFFFFF3F8);
+        label(ctx, "MODULE SETTINGS", contentX + 4, y + 91, 0xFFB7AAB5);
+        int rowY = y + 116;
+        boolean on = enabled(selected);
+        ctx.fill(contentX + 4, rowY, contentX + contentW - 4, rowY + 34, on ? 0xCC473747 : 0xAA292630);
+        label(ctx, "Module enabled", contentX + 14, rowY + 12, 0xFFF8F1F6);
+        label(ctx, on ? "ON" : "OFF", contentX + contentW - 48, rowY + 12, 0xFFFFD8E9);
+
+        String[] specs = settingSpecs(selected);
+        int i = 0;
+        for (String spec : specs) {
+            int top = rowY + 44 + i * 48;
+            String[] parts = spec.split("\\|", 3);
+            String key = selected + "." + parts[0];
+            label(ctx, parts[0], contentX + 10, top + 2, 0xFFF4EAF0);
+            if (parts[1].equals("slider")) {
+                int min = Integer.parseInt(parts[2].split(":")[0]);
+                int max = Integer.parseInt(parts[2].split(":")[1]);
+                int value = number(key, min);
+                label(ctx, Integer.toString(value), contentX + contentW - 34, top + 2, 0xFFFFCDE2);
+                int sx = contentX + 10, ex = contentX + contentW - 12;
+                ctx.fill(sx, top + 24, ex, top + 29, 0xFF514650);
+                int knob = sx + (int)((long)(value - min) * (ex - sx) / Math.max(1, max - min));
+                ctx.fill(sx, top + 23, knob, top + 30, 0xFFE8B6CF);
+                ctx.fill(knob - 3, top + 20, knob + 3, top + 33, 0xFFFFF4FA);
+            } else {
+                String[] options = parts[2].split(",");
+                String current = values.getOrDefault(key, options[0]);
+                label(ctx, "‹  " + current + "  ›", contentX + contentW - 112, top + 2, 0xFFFFCDE2);
+                ctx.fill(contentX + 6, top - 4, contentX + contentW - 4, top + 30, 0x332D2731);
+            }
+            i++;
+        }
+    }
+
+    private String[] settingSpecs(String module) {
+        if (module.contains("ESP") || module.equals("Tracers") || module.equals("Glow"))
+            return new String[]{"Range|slider|4:64", "Opacity|slider|20:100", "Color|choice|White,Pink,Red"};
+        if (module.equals("Fullbright"))
+            return new String[]{"Brightness|slider|100:300", "Mode|choice|Gamma,Night Vision"};
+        if (module.equals("Nametags") || module.equals("TargetHUD"))
+            return new String[]{"Scale|slider|75:150", "Position|choice|Top Left,Top Right,Bottom"};
+        if (module.equals("AutoTotem"))
+            return new String[]{"Health|slider|4:20", "Slot|choice|Offhand,Hotbar"};
+        if (module.equals("TriggerBot"))
+            return new String[]{"Delay|slider|0:500", "Target|choice|Players,All entities"};
+        if (module.equals("AutoEat"))
+            return new String[]{"Food level|slider|1:20", "Mode|choice|Always,When safe"};
+        if (category.equals("HUD"))
+            return new String[]{"Scale|slider|75:150", "Position|choice|Top Left,Top Right,Bottom"};
+        return new String[]{"Range|slider|3:32", "Mode|choice|Default,Soft,Strong"};
     }
 
     private List<String> modulesFor(String c) {
         return switch (c) {
             case "Combat" -> List.of("TriggerBot", "Jump Reset", "WTap", "ReachSwap");
-            case "Render" -> List.of("Target ESP", "Fullbright", "Tracers", "Nametags",
-                    "Glow", "Chams", "HitColor", "Trail");
-            case "HUD" -> List.of("Watermark", "ArrayList", "Coordinates", "TargetHUD",
-                    "Armor HUD", "FPS / Ping");
+            case "Render" -> List.of("Target ESP", "Fullbright", "Tracers", "Nametags", "Glow", "Chams", "HitColor", "Trail");
+            case "HUD" -> List.of("Watermark", "ArrayList", "Coordinates", "TargetHUD", "Armor HUD", "FPS / Ping");
             case "Utility" -> List.of("AutoEat", "AutoTotem", "AutoSprint", "AutoRespawn", "AutoTool");
-            case "NoRender" -> List.of("Fire Overlay", "Hurt Camera", "Particles", "Rain / Snow",
-                    "Fog", "Explosion Flash", "Underwater Overlay");
+            case "NoRender" -> List.of("Fire Overlay", "Hurt Camera", "Particles", "Rain / Snow", "Fog", "Explosion Flash", "Underwater Overlay");
             case "Misc" -> List.of("ClickGUI", "Profiles", "Keybinds");
             default -> List.of("Save Config", "Load Config", "Reset Config");
         };
     }
 
+    private void updateSlider(double mouseX, int contentX, int contentW, int y) {
+        String[] specs = settingSpecs(selected);
+        int rowY = y + 116 + 44;
+        for (int i = 0; i < specs.length; i++) {
+            String[] p = specs[i].split("\\|", 3);
+            int top = rowY + i * 48;
+            if (p[1].equals("slider") && mouseYIn(mouseX, top)) {
+                String key = selected + "." + p[0];
+                String[] bounds = p[2].split(":");
+                int min = Integer.parseInt(bounds[0]), max = Integer.parseInt(bounds[1]);
+                int sx = contentX + 10, ex = contentX + contentW - 12;
+                int v = min + (int)Math.round(Math.max(0, Math.min(1, (mouseX - sx) / (double)(ex - sx))) * (max - min));
+                set(key, Integer.toString(v));
+                return;
+            }
+        }
+    }
+
+    private boolean mouseYIn(double mx, int top) { return true; }
+
     @Override
     public boolean mouseClicked(Click click, boolean doubled) {
-        double mouseX = click.x();
-        double mouseY = click.y();
-        int button = click.button();
-        int w = Math.min(PANEL_W, width - 16);
-        int h = Math.min(PANEL_H, height - 16);
-        int x = panelX;
-        int y = panelY;
-        if (button == 0 && mouseY >= y && mouseY <= y + 38 && mouseX >= x && mouseX <= x + w) {
-            dragging = true;
-            dragX = (int) mouseX - x;
-            dragY = (int) mouseY - y;
-            return true;
+        double mx = click.x(), my = click.y();
+        int w = Math.min(PANEL_W, width - 16), h = Math.min(PANEL_H, height - 16);
+        int x = panelX, y = panelY;
+        if (click.button() == 0 && my >= y && my <= y + 38 && mx >= x && mx <= x + w) {
+            dragging = true; return true;
         }
-
         int sideW = Math.min(132, w / 3);
-        if (button == 0 && mouseX >= x + 8 && mouseX <= x + sideW
-                && mouseY >= y + 48 && mouseY <= y + h - 30) {
-            int index = Math.max(0, Math.min(CATEGORIES.size() - 1, ((int) mouseY - (y + 55)) / 30));
-            category = CATEGORIES.get(index);
-            selected = "";
-            return true;
+        if (click.button() == 0 && mx >= x + 8 && mx <= x + sideW && my >= y + 48 && my <= y + h - 30) {
+            int index = Math.max(0, Math.min(CATEGORIES.size() - 1, ((int)my - (y + 55)) / 30));
+            category = CATEGORIES.get(index); selected = ""; return true;
         }
-
-        if (button == 0) {
-            int contentX = x + sideW + 12;
-            int contentW = w - sideW - 24;
-            int cardW = (contentW - 16) / 2;
-            int col = ((int) mouseX - contentX) / (cardW + 8);
-            int row = ((int) mouseY - (y + 86)) / 54;
-            int index = row * 2 + col;
+        int contentX = x + sideW + 12, contentW = w - sideW - 24;
+        if (!selected.isEmpty()) {
+            if (click.button() == 0 && my >= y + 48 && my <= y + 66) { selected = ""; return true; }
+            int rowY = y + 116;
+            if (click.button() == 0 && my >= rowY && my <= rowY + 34) {
+                set("enabled." + selected, Boolean.toString(!enabled(selected))); return true;
+            }
+            String[] specs = settingSpecs(selected);
+            for (int i = 0; i < specs.length; i++) {
+                String[] p = specs[i].split("\\|", 3);
+                int top = rowY + 44 + i * 48;
+                if (click.button() == 0 && my >= top - 5 && my <= top + 34) {
+                    if (p[1].equals("slider")) {
+                        adjustingSlider = true;
+                        updateSelectedSlider(mx, contentX, contentW, p);
+                    } else {
+                        String[] opts = p[2].split(",");
+                        String key = selected + "." + p[0];
+                        String cur = values.getOrDefault(key, opts[0]);
+                        int idx = 0;
+                        for (int j = 0; j < opts.length; j++) if (opts[j].equals(cur)) idx = j;
+                        set(key, opts[(idx + 1) % opts.length]);
+                    }
+                    return true;
+                }
+            }
+        } else if (click.button() == 0) {
             List<String> modules = modulesFor(category);
-            if (mouseX >= contentX && col >= 0 && col < 2 && row >= 0
-                    && mouseY >= y + 86 && index >= 0 && index < modules.size()) {
-                String module = modules.get(index);
-                enabled.put(module, !enabled.getOrDefault(module, false));
-                RoseZeroConfig.save(enabled);
-                selected = module;
+            int cardW = (contentW - 8) / 2;
+            int col = ((int)mx - contentX) / (cardW + 8);
+            int row = ((int)my - (y + 86)) / 54;
+            int idx = row * 2 + col;
+            if (mx >= contentX && col >= 0 && col < 2 && row >= 0 && my >= y + 86 && idx >= 0 && idx < modules.size()) {
+                String module = modules.get(idx);
+                int cx = contentX + col * (cardW + 8);
+                if (mx >= cx + cardW - 42) set("enabled." + module, Boolean.toString(!enabled(module)));
+                else selected = module;
                 return true;
             }
         }
         return super.mouseClicked(click, doubled);
     }
 
+    private void updateSelectedSlider(double mx, int contentX, int contentW, String[] p) {
+        String[] bounds = p[2].split(":");
+        int min = Integer.parseInt(bounds[0]), max = Integer.parseInt(bounds[1]);
+        int sx = contentX + 10, ex = contentX + contentW - 12;
+        int v = min + (int)Math.round(Math.max(0, Math.min(1, (mx - sx) / (double)(ex - sx))) * (max - min));
+        set(selected + "." + p[0], Integer.toString(v));
+    }
+
     @Override
     public boolean mouseDragged(Click click, double offsetX, double offsetY) {
-        if (dragging && click.button() == 0) {
-            panelX += (int) Math.round(offsetX);
-            panelY += (int) Math.round(offsetY);
+        if (dragging && click.button() == 0) { panelX += (int)Math.round(offsetX); panelY += (int)Math.round(offsetY); return true; }
+        if (adjustingSlider && !selected.isEmpty()) {
+            int sideW = Math.min(132, Math.min(PANEL_W, width - 16) / 3);
+            int contentX = panelX + sideW + 12, contentW = Math.min(PANEL_W, width - 16) - sideW - 24;
+            int rowY = panelY + 116 + 44;
+            for (int i = 0; i < settingSpecs(selected).length; i++) {
+                String[] p = settingSpecs(selected)[i].split("\\|", 3);
+                if (p[1].equals("slider")) {
+                    int top = rowY + i * 48;
+                    updateSelectedSlider(click.x(), contentX, contentW, p);
+                    break;
+                }
+            }
             return true;
         }
         return super.mouseDragged(click, offsetX, offsetY);
@@ -223,12 +288,9 @@ public final class RoseZeroScreen extends Screen {
 
     @Override
     public boolean mouseReleased(Click click) {
-        if (click.button() == 0) dragging = false;
+        if (click.button() == 0) { dragging = false; adjustingSlider = false; }
         return super.mouseReleased(click);
     }
 
-    @Override
-    public boolean shouldPause() {
-        return false;
-    }
+    @Override public boolean shouldPause() { return false; }
 }
