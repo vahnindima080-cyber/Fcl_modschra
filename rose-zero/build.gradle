@@ -33,8 +33,10 @@ tasks.register("downloadInterFont") {
     }
 }
 
-tasks.named("sourcesJar") {
-    dependsOn tasks.named("downloadInterFont")
+tasks.configureEach {
+    if (name == "sourcesJar") {
+        dependsOn tasks.named("downloadInterFont")
+    }
 }
 
 processResources {
