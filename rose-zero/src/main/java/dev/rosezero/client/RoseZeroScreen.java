@@ -22,6 +22,7 @@ public final class RoseZeroScreen extends Screen {
     private String selected = "";
     private int panelX, panelY;
     private boolean dragging, adjustingSlider;
+    private String adjustingSetting = "";
 
     public RoseZeroScreen() {
         super(Text.literal("ROSE / ZERO"));
@@ -229,6 +230,7 @@ public final class RoseZeroScreen extends Screen {
                 if (click.button() == 0 && my >= top - 5 && my <= top + 34) {
                     if (p[1].equals("slider")) {
                         adjustingSlider = true;
+                        adjustingSetting = p[0];
                         updateSelectedSlider(mx, contentX, contentW, p);
                     } else {
                         String[] opts = p[2].split(",");
@@ -288,7 +290,7 @@ public final class RoseZeroScreen extends Screen {
 
     @Override
     public boolean mouseReleased(Click click) {
-        if (click.button() == 0) { dragging = false; adjustingSlider = false; }
+        if (click.button() == 0) { dragging = false; adjustingSlider = false; adjustingSetting = ""; }
         return super.mouseReleased(click);
     }
 
