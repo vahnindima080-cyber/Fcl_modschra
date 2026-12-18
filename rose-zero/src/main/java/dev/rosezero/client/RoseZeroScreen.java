@@ -34,6 +34,30 @@ public final class RoseZeroScreen extends Screen {
         ctx.drawText(textRenderer, text, x, y, color, false);
     }
 
+    private String categoryIcon(String category) {
+        return switch (category) {
+            case "Combat" -> "⚔";
+            case "Render" -> "▣";
+            case "HUD" -> "▥";
+            case "Utility" -> "⚙";
+            case "NoRender" -> "◉";
+            case "Misc" -> "•••";
+            default -> "▰";
+        };
+    }
+
+    private String moduleIcon(String module) {
+        if (module.contains("ESP")) return "⊕";
+        if (module.contains("Fullbright")) return "☼";
+        if (module.contains("Tracer")) return "↗";
+        if (module.contains("Name")) return "◆";
+        if (module.contains("Glow")) return "✦";
+        if (module.contains("Chams")) return "◇";
+        if (module.contains("Hit")) return "♢";
+        if (module.contains("Trail")) return "∿";
+        return "✧";
+    }
+
     private boolean enabled(String module) {
         return Boolean.parseBoolean(values.getOrDefault("enabled." + module, "false"));
     }
@@ -67,22 +91,27 @@ public final class RoseZeroScreen extends Screen {
         ctx.fill(x, y, x + w, y + h, 0xE817171E);
         ctx.fill(x, y, x + w, y + 38, 0xEE211D27);
         ctx.fill(x, y, x + w, y + 1, 0x99F1C9DD);
-        label(ctx, "ROSE / ZERO", x + 16, y + 12, 0xFFF7EAF1);
-        label(ctx, "CLIENT  /  0.2.0", x + 145, y + 13, 0xFFBBAAB7);
-        label(ctx, "RIGHT SHIFT  ·  CLOSE", x + w - 145, y + 13, 0xFFF0DCE7);
+        label(ctx, "✿", x + 13, y + 7, 0xFFFFB8D7);
+        label(ctx, "ROSE / ZERO", x + 43, y + 7, 0xFFF7EAF1);
+        label(ctx, "CLIENT / 0.2.0", x + 44, y + 22, 0xFFBBAAB7);
+        label(ctx, "RIGHT SHIFT  ·  CLOSE  ×", x + w - 166, y + 13, 0xFFF0DCE7);
 
         int sideW = Math.min(132, w / 3);
-        ctx.fill(x + 8, y + 46, x + sideW, y + h - 10, 0x663B303D);
+        ctx.fill(x + 8, y + 46, x + sideW, y + h - 10, 0x553B303D);
         int cy = y + 55;
         for (String cat : CATEGORIES) {
             boolean active = cat.equals(category);
             if (active) {
-                ctx.fill(x + 13, cy - 5, x + sideW - 5, cy + 19, 0x88D58BAF);
+                ctx.fill(x + 13, cy - 5, x + sideW - 5, cy + 19, 0x99C979A2);
                 ctx.fill(x + 13, cy - 5, x + 16, cy + 19, 0xFFFFD8E9);
+                ctx.fill(x + 17, cy - 4, x + sideW - 6, cy - 2, 0x33FFFFFF);
             }
-            label(ctx, cat, x + 25, cy + 2, active ? 0xFFEAC6D9 : 0xFFBDB4BF);
+            label(ctx, categoryIcon(cat), x + 22, cy + 1, active ? 0xFFFFE7F1 : 0xFFBEB5C2);
+            label(ctx, cat, x + 43, cy + 2, active ? 0xFFFFFFFF : 0xFFBDB4BF);
             cy += 30;
         }
+        label(ctx, "✿", x + w - 34, y + 104, 0x99F08AB9);
+        label(ctx, "·  ·  ✿", x + w - 62, y + 119, 0x88F3A5C8);
 
         int contentX = x + sideW + 12;
         int contentW = w - sideW - 24;
@@ -99,10 +128,13 @@ public final class RoseZeroScreen extends Screen {
                 int cx = contentX + col * (cardW + 8), top = startY + row * rowH;
                 String name = modules.get(i);
                 boolean on = enabled(name);
-                ctx.fill(cx, top, cx + cardW, top + 47, on ? 0xCC473747 : 0xAA292630);
-                ctx.fill(cx, top, cx + 2, top + 47, on ? 0xFFFFD8E9 : 0x665E5360);
-                label(ctx, name, cx + 11, top + 7, 0xFFF8F1F6);
-                label(ctx, on ? "ON" : "OFF", cx + 11, top + 26, on ? 0xFFFFCDE2 : 0xFFB8ABB6);
+                ctx.fill(cx - 1, top - 1, cx + cardW + 1, top + 48, 0x443F3541);
+                ctx.fill(cx, top, cx + cardW, top + 47, on ? 0xCC493B4A : 0xBB292630);
+                ctx.fill(cx + 1, top + 1, cx + cardW - 1, top + 2, 0x22FFFFFF);
+                ctx.fill(cx, top, cx + 2, top + 47, on ? 0xFFFFC9E0 : 0x665E5360);
+                label(ctx, moduleIcon(name), cx + 10, top + 12, 0xFFE7DDE6);
+                label(ctx, name, cx + 34, top + 7, 0xFFF8F1F6);
+                label(ctx, on ? "ON" : "OFF", cx + 34, top + 26, on ? 0xFFFFCDE2 : 0xFFB8ABB6);
                 ctx.fill(cx + cardW - 34, top + 15, cx + cardW - 12, top + 28, on ? 0xFFE8B6CF : 0xFF5A505C);
                 ctx.fill(on ? cx + cardW - 21 : cx + cardW - 31, top + 17,
                         on ? cx + cardW - 13 : cx + cardW - 23, top + 25, 0xFFF9F2F6);
@@ -113,13 +145,15 @@ public final class RoseZeroScreen extends Screen {
         int footerY = y + h - 25;
         ctx.fill(contentX, footerY - 5, x + w - 12, footerY + 18, 0x662D2731);
         label(ctx, "ROSE / ZERO   ·   TOUCH READY", contentX + 10, footerY + 2, 0xFFEAC6D9);
+        label(ctx, "✿", x + 12, y + h - 22, 0x99F08AB9);
+        label(ctx, "✿", x + w - 25, y + h - 22, 0x99F08AB9);
         super.render(ctx, mouseX, mouseY, delta);
     }
 
     private void renderSettings(DrawContext ctx, int contentX, int contentW, int y, int h, int mouseX, int mouseY) {
-        label(ctx, "‹  BACK", contentX + 4, y + 52, 0xFFEAC6D9);
+        label(ctx, "‹  BACK", contentX + 4, y + 52, 0xFFFFC9E0);
         label(ctx, selected, contentX + 4, y + 76, 0xFFFFF3F8);
-        label(ctx, "MODULE SETTINGS", contentX + 4, y + 91, 0xFFB7AAB5);
+        label(ctx, "MODULE SETTINGS  ·  CUSTOMIZE", contentX + 4, y + 91, 0xFFB7AAB5);
         int rowY = y + 116;
         boolean on = enabled(selected);
         ctx.fill(contentX + 4, rowY, contentX + contentW - 4, rowY + 34, on ? 0xCC473747 : 0xAA292630);
