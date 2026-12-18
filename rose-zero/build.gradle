@@ -20,7 +20,21 @@ dependencies {
     modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
 }
 
+tasks.register("downloadInterFont") {
+    def fontFile = file("src/main/resources/assets/rosezero/font/inter.ttf")
+    outputs.file(fontFile)
+    doLast {
+        if (!fontFile.exists()) {
+            fontFile.parentFile.mkdirs()
+            new URL("https://raw.githubusercontent.com/google/fonts/main/ofl/inter/Inter%5Bopsz%2Cwght%5D.ttf").withInputStream { input ->
+                fontFile.withOutputStream { output -> output << input }
+            }
+        }
+    }
+}
+
 processResources {
+    dependsOn tasks.named("downloadInterFont")
     inputs.property "version", project.version
     filesMatching("fabric.mod.json") { expand "version": version }
 }
