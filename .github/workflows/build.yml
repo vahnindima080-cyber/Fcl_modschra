@@ -1,8 +1,8 @@
-name: Build WOLFDLC
+name: Build ROSESDLC
 
 on:
   push:
-    branches: [ "main" ]
+    branches: [ "main", "rosesdlc" ]
   pull_request:
     branches: [ "main" ]
   workflow_dispatch:
@@ -34,6 +34,6 @@ jobs:
       - name: Upload mod JAR
         uses: actions/upload-artifact@v4
         with:
-          name: wolfdlc-0.3.1
+          name: rosesdlc-1.0.0
           path: build/libs/*[!sources].jar
           if-no-files-found: error
