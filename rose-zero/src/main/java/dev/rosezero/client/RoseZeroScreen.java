@@ -183,26 +183,6 @@ public final class RoseZeroScreen extends Screen {
         };
     }
 
-    private void updateSlider(double mouseX, int contentX, int contentW, int y) {
-        String[] specs = settingSpecs(selected);
-        int rowY = y + 116 + 44;
-        for (int i = 0; i < specs.length; i++) {
-            String[] p = specs[i].split("\\|", 3);
-            int top = rowY + i * 48;
-            if (p[1].equals("slider") && mouseYIn(mouseX, top)) {
-                String key = selected + "." + p[0];
-                String[] bounds = p[2].split(":");
-                int min = Integer.parseInt(bounds[0]), max = Integer.parseInt(bounds[1]);
-                int sx = contentX + 10, ex = contentX + contentW - 12;
-                int v = min + (int)Math.round(Math.max(0, Math.min(1, (mouseX - sx) / (double)(ex - sx))) * (max - min));
-                set(key, Integer.toString(v));
-                return;
-            }
-        }
-    }
-
-    private boolean mouseYIn(double mx, int top) { return true; }
-
     @Override
     public boolean mouseClicked(Click click, boolean doubled) {
         double mx = click.x(), my = click.y();
@@ -274,16 +254,13 @@ public final class RoseZeroScreen extends Screen {
         if (adjustingSlider && !selected.isEmpty()) {
             int sideW = Math.min(132, Math.min(PANEL_W, width - 16) / 3);
             int contentX = panelX + sideW + 12, contentW = Math.min(PANEL_W, width - 16) - sideW - 24;
-            int rowY = panelY + 116 + 44;
-            for (int i = 0; i < settingSpecs(selected).length; i++) {
-                String[] p = settingSpecs(selected)[i].split("\\|", 3);
-                if (p[1].equals("slider")) {
-                    int top = rowY + i * 48;
+            for (String spec : settingSpecs(selected)) {
+                String[] p = spec.split("\\\\|", 3);
+                if (p[0].equals(adjustingSetting)) {
                     updateSelectedSlider(click.x(), contentX, contentW, p);
-                    break;
+                    return true;
                 }
             }
-            return true;
         }
         return super.mouseDragged(click, offsetX, offsetY);
     }
