@@ -60,6 +60,7 @@ public final class RoseZeroScreen extends Screen {
 
     public RoseZeroScreen() {
         super(Text.literal("ROSE / ZERO"));
+        enabled.putAll(RoseZeroConfig.load());
     }
 
     @Override
@@ -202,6 +203,7 @@ public final class RoseZeroScreen extends Screen {
                     && mouseY >= y + 96 && index >= 0 && index < modules.size()) {
                 String module = modules.get(index);
                 enabled.put(module, !enabled.getOrDefault(module, false));
+                RoseZeroConfig.save(enabled);
                 selected = module;
                 return true;
             }
