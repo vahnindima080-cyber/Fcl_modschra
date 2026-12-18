@@ -17,8 +17,8 @@ public final class RosesDlcClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
-        ClientConfig.load();
         ModuleManager.registerDefaults();
+        ClientConfig.load();
         openGui = KeyBindingHelper.registerKeyBinding(new KeyMapping(
                 "key.rosesdlc.open_gui",
                 InputConstants.Type.KEYSYM,
