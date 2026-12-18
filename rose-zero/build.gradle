@@ -33,6 +33,10 @@ tasks.register("downloadInterFont") {
     }
 }
 
+tasks.named("sourcesJar") {
+    dependsOn tasks.named("downloadInterFont")
+}
+
 processResources {
     dependsOn tasks.named("downloadInterFont")
     inputs.property "version", project.version
