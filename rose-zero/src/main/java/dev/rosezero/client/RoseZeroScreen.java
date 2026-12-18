@@ -182,7 +182,7 @@ public final class RoseZeroScreen extends Screen {
             return true;
         }
 
-        int sideW = Math.min(148, w / 3);
+        int sideW = Math.min(132, w / 3);
         if (button == 0 && mouseX >= x + 8 && mouseX <= x + sideW
                 && mouseY >= y + 48 && mouseY <= y + h - 30) {
             int index = Math.max(0, Math.min(CATEGORIES.size() - 1, ((int) mouseY - (y + 55)) / 30));
