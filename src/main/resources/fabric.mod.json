@@ -1,16 +1,14 @@
 {
   "schemaVersion": 1,
-  "id": "fclvisualclient",
+  "id": "rosesdlc",
   "version": "${version}",
-  "name": "WOLFDLC",
-  "description": "WOLFDLC client-side Minecraft utility and visual client.",
-  "authors": ["FCL Visual Client Team"],
+  "name": "ROSESDLC",
+  "description": "A compact client-side utility GUI for Fabric.",
+  "authors": ["ROSESDLC"],
   "license": "MIT",
   "environment": "client",
   "entrypoints": {
-    "client": [
-      "dev.fclvisual.client.FclVisualClient"
-    ]
+    "client": ["dev.rosesdlc.client.RosesDlcClient"]
   },
   "depends": {
     "fabricloader": ">=0.18.0",
