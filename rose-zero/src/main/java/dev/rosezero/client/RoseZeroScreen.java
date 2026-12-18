@@ -10,8 +10,8 @@ import java.util.List;
 import java.util.Map;
 
 public final class RoseZeroScreen extends Screen {
-    private static final int PANEL_W = 620;
-    private static final int PANEL_H = 390;
+    private static final int PANEL_W = 570;
+    private static final int PANEL_H = 340;
     private static final List<String> CATEGORIES = List.of(
             "Combat", "Render", "HUD", "Utility", "NoRender", "Misc", "Config"
     );
@@ -83,35 +83,35 @@ public final class RoseZeroScreen extends Screen {
 
         ctx.fill(x - 3, y - 3, x + w + 3, y + h + 3, 0x44F2A9CC);
         ctx.fill(x, y, x + w, y + h, 0xE817171E);
-        ctx.fill(x, y, x + w, y + 42, 0xEE211D27);
+        ctx.fill(x, y, x + w, y + 38, 0xEE211D27);
         ctx.fill(x, y, x + w, y + 1, 0x99F1C9DD);
-        ctx.drawText(textRenderer, "✿  ROSE / ZERO", x + 16, y + 14, 0xFFF7EAF1, false);
-        ctx.drawText(textRenderer, "VISUAL CLIENT  ·  0.1.0", x + 150, y + 15, 0xFFBBAAB7, false);
-        ctx.drawText(textRenderer, "RIGHT SHIFT  ·  CLOSE", x + w - 145, y + 15, 0xFFF0DCE7, false);
+        ctx.drawText(textRenderer, "✿  ROSE / ZERO", x + 16, y + 12, 0xFFF7EAF1, false);
+        ctx.drawText(textRenderer, "VISUAL CLIENT  ·  0.1.0", x + 142, y + 13, 0xFFBBAAB7, false);
+        ctx.drawText(textRenderer, "RIGHT SHIFT  ·  CLOSE", x + w - 142, y + 13, 0xFFF0DCE7, false);
 
-        int sideW = Math.min(148, w / 3);
-        ctx.fill(x + 8, y + 50, x + sideW, y + h - 12, 0x663B303D);
-        int cy = y + 62;
+        int sideW = Math.min(132, w / 3);
+        ctx.fill(x + 8, y + 46, x + sideW, y + h - 10, 0x663B303D);
+        int cy = y + 55;
         for (String cat : CATEGORIES) {
             boolean active = cat.equals(category);
             if (active) {
-                ctx.fill(x + 13, cy - 5, x + sideW - 5, cy + 19, 0x88D58BAF);
+                ctx.fill(x + 13, cy - 5, x + sideW - 5, cy + 17, 0x88D58BAF);
                 ctx.fill(x + 13, cy - 5, x + 16, cy + 19, 0xFFFFD8E9);
             }
             ctx.drawText(textRenderer, cat, x + 25, cy + 2,
                     active ? 0xFFEAC6D9 : 0xFFBDB4BF, false);
-            cy += 34;
+            cy += 30;
         }
 
         int contentX = x + sideW + 12;
         int contentW = w - sideW - 24;
-        ctx.drawText(textRenderer, category, contentX + 4, y + 57, 0xFFFFF3F8, false);
-        ctx.drawText(textRenderer, "Tap a card to enable / disable", contentX + 4, y + 72, 0xFFB7AAB5, false);
+        ctx.drawText(textRenderer, category, contentX + 4, y + 52, 0xFFFFF3F8, false);
+        ctx.drawText(textRenderer, "Tap a card to enable / disable", contentX + 4, y + 67, 0xFFB7AAB5, false);
 
         List<String> modules = modulesFor(category);
         int cardW = (contentW - 16) / 2;
-        int rowH = 62;
-        int startY = y + 96;
+        int rowH = 54;
+        int startY = y + 86;
         String hovered = null;
         for (int i = 0; i < modules.size(); i++) {
             int col = i % 2;
@@ -121,21 +121,21 @@ public final class RoseZeroScreen extends Screen {
             String name = modules.get(i);
             boolean on = enabled.getOrDefault(name, false);
             boolean over = mouseX >= cx && mouseX <= cx + cardW
-                    && mouseY >= top && mouseY <= top + 54;
+                    && mouseY >= top && mouseY <= top + 47;
             if (over) hovered = name;
 
             ctx.fill(cx, top, cx + cardW, top + 54, on ? 0xCC473747 : 0xAA292630);
             ctx.fill(cx, top, cx + 2, top + 54, on ? 0xFFFFD8E9 : 0x665E5360);
-            ctx.drawText(textRenderer, name, cx + 12, top + 9, 0xFFF8F1F6, false);
-            ctx.drawText(textRenderer, on ? "ENABLED" : "DISABLED", cx + 12, top + 29,
+            ctx.drawText(textRenderer, name, cx + 12, top + 7, 0xFFF8F1F6, false);
+            ctx.drawText(textRenderer, on ? "ENABLED" : "DISABLED", cx + 12, top + 26,
                     on ? 0xFFFFCDE2 : 0xFFB8ABB6, false);
-            ctx.fill(cx + cardW - 34, top + 18, cx + cardW - 12, top + 31,
+            ctx.fill(cx + cardW - 34, top + 15, cx + cardW - 12, top + 28,
                     on ? 0xFFE8B6CF : 0xFF5A505C);
-            ctx.fill(on ? cx + cardW - 21 : cx + cardW - 31, top + 20,
-                    on ? cx + cardW - 13 : cx + cardW - 23, top + 29, 0xFFF9F2F6);
+            ctx.fill(on ? cx + cardW - 21 : cx + cardW - 31, top + 17,
+                    on ? cx + cardW - 13 : cx + cardW - 23, top + 25, 0xFFF9F2F6);
         }
 
-        int footerY = y + h - 30;
+        int footerY = y + h - 25;
         ctx.fill(contentX, footerY - 5, x + w - 12, footerY + 18, 0x662D2731);
         ctx.drawText(textRenderer, "ROSE / ZERO  ·  TOUCH READY", contentX + 10, footerY + 2,
                 0xFFEAC6D9, false);
@@ -175,7 +175,7 @@ public final class RoseZeroScreen extends Screen {
         int h = Math.min(PANEL_H, height - 16);
         int x = panelX;
         int y = panelY;
-        if (button == 0 && mouseY >= y && mouseY <= y + 42 && mouseX >= x && mouseX <= x + w) {
+        if (button == 0 && mouseY >= y && mouseY <= y + 38 && mouseX >= x && mouseX <= x + w) {
             dragging = true;
             dragX = (int) mouseX - x;
             dragY = (int) mouseY - y;
@@ -184,8 +184,8 @@ public final class RoseZeroScreen extends Screen {
 
         int sideW = Math.min(148, w / 3);
         if (button == 0 && mouseX >= x + 8 && mouseX <= x + sideW
-                && mouseY >= y + 55 && mouseY <= y + h - 35) {
-            int index = Math.max(0, Math.min(CATEGORIES.size() - 1, ((int) mouseY - (y + 57)) / 34));
+                && mouseY >= y + 48 && mouseY <= y + h - 30) {
+            int index = Math.max(0, Math.min(CATEGORIES.size() - 1, ((int) mouseY - (y + 55)) / 30));
             category = CATEGORIES.get(index);
             selected = "";
             return true;
@@ -196,11 +196,11 @@ public final class RoseZeroScreen extends Screen {
             int contentW = w - sideW - 24;
             int cardW = (contentW - 16) / 2;
             int col = ((int) mouseX - contentX) / (cardW + 8);
-            int row = ((int) mouseY - (y + 96)) / 62;
+            int row = ((int) mouseY - (y + 86)) / 54;
             int index = row * 2 + col;
             List<String> modules = modulesFor(category);
             if (mouseX >= contentX && col >= 0 && col < 2 && row >= 0
-                    && mouseY >= y + 96 && index >= 0 && index < modules.size()) {
+                    && mouseY >= y + 86 && index >= 0 && index < modules.size()) {
                 String module = modules.get(index);
                 enabled.put(module, !enabled.getOrDefault(module, false));
                 RoseZeroConfig.save(enabled);
