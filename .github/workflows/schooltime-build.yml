@@ -1,0 +1,140 @@
+name: Build School Time APK
+on:
+  push:
+    paths:
+      - '.github/workflows/schooltime-build.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Generate Android project
+        shell: bash
+        run: |
+          mkdir -p schooltime/app/src/main/java/ru/schooltime/app schooltime/app/src/main/res/xml schooltime/app/src/main/res/layout
+          cat > schooltime/settings.gradle.kts <<'EOF'
+          pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
+          dependencyResolutionManagement { repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS); repositories { google(); mavenCentral() } }
+          rootProject.name = "SchoolTime"
+          include(":app")
+          EOF
+          cat > schooltime/build.gradle.kts <<'EOF'
+          plugins {
+              id("com.android.application") version "8.7.3" apply false
+              id("org.jetbrains.kotlin.android") version "2.0.21" apply false
+          }
+          EOF
+          cat > schooltime/app/build.gradle.kts <<'EOF'
+          plugins {
+              id("com.android.application")
+              id("org.jetbrains.kotlin.android")
+          }
+          android {
+              namespace = "ru.schooltime.app"
+              compileSdk = 35
+              defaultConfig { applicationId = "ru.schooltime.app"; minSdk = 26; targetSdk = 28; versionCode = 1; versionName = "1.0" }
+          }
+          EOF
+          cat > schooltime/app/src/main/AndroidManifest.xml <<'EOF'
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+            <application android:theme="@android:style/Theme.Material.Light.NoActionBar" android:label="School Time">
+              <activity android:name=".SettingsActivity" android:exported="true"><intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter></activity>
+              <receiver android:name=".SchoolWidget" android:exported="true"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/><action android:name="ru.schooltime.TICK"/></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info"/></receiver>
+            </application>
+          </manifest>
+          EOF
+          cat > schooltime/app/src/main/res/xml/widget_info.xml <<'EOF'
+          <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android" android:minWidth="220dp" android:minHeight="110dp" android:updatePeriodMillis="0" android:initialLayout="@layout/widget" android:resizeMode="horizontal|vertical" android:widgetCategory="home_screen"/>
+          EOF
+          cat > schooltime/app/src/main/res/layout/widget.xml <<'EOF'
+          <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/root" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:padding="14dp" android:background="#17191F">
+            <TextView android:id="@+id/status" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#AEB4C0" android:textSize="11sp" android:text="SCHOOL TIME · МСК"/>
+            <TextView android:id="@+id/subject" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#FFFFFF" android:textSize="21sp" android:textStyle="bold" android:layout_marginTop="6dp" android:text="Загрузка..."/>
+            <TextView android:id="@+id/detail" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#D0D3DA" android:textSize="13sp" android:layout_marginTop="5dp"/>
+            <TextView android:id="@+id/next" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#AEB4C0" android:textSize="12sp" android:layout_marginTop="5dp"/>
+          </LinearLayout>
+          EOF
+          cat > schooltime/app/src/main/java/ru/schooltime/app/Schedule.kt <<'EOF'
+          package ru.schooltime.app
+          import android.content.Context
+          import java.time.*
+          object Schedule {
+            val times = listOf("13:10" to "13:50","14:00" to "14:40","15:00" to "15:40","16:00" to "16:40","16:50" to "17:30","17:35" to "18:15","18:20" to "19:00")
+            val defaults = listOf(
+              listOf("Разговоры о важном","Русский язык","Гос. коми","Математика","Английский","Музыка","История"),
+              listOf("Технология","Технология","Физ-ра","Математика","Русский язык","Литература",""),
+              listOf("История","Русский язык","Литература","Математика","География","Введение в геометрию",""),
+              listOf("Математика","Русский язык","ИЗО","Литература","История","Английский","Россия — мои горизонты"),
+              listOf("Физ-ра","Математика","Английский","Биология","Русский язык","Русский язык","")
+            )
+            val dayNames = listOf("Понедельник","Вторник","Среда","Четверг","Пятница")
+            fun names(c: Context, d: Int): List<String> = defaults[d].indices.map { i -> c.getSharedPreferences("s",0).getString("d${d}_${i}", defaults[d][i]) ?: "" }
+            fun state(c: Context): Triple<String,String,String> {
+              val n=ZonedDateTime.now(ZoneId.of("Europe/Moscow")); val d=n.dayOfWeek.value-1
+              if(d !in 0..4) return Triple("Выходной","Суббота или воскресенье","")
+              val m=n.hour*60+n.minute; val aNames=names(c,d)
+              fun mins(s:String)=s.substring(0,2).toInt()*60+s.substring(3,5).toInt()
+              times.forEachIndexed { i,t ->
+                val a=mins(t.first); val b=mins(t.second); val name=aNames[i]
+                if(name.isNotBlank() && m in a until b) {
+                  val next=(i+1..6).firstOrNull { aNames[it].isNotBlank() }
+                  return Triple(name,"Урок ${i+1} · ${t.first}–${t.second}","Осталось ${b-m} мин. · Следующий: ${next?.let { aNames[it] } ?: "нет"}")
+                }
+                if(name.isNotBlank() && m<a) return Triple("Перемена","Следующий: $name","Начало в ${t.first} · через ${a-m} мин.")
+              }
+              return Triple("Уроки закончились","На сегодня занятий больше нет","МСК")
+            }
+          }
+          EOF
+          cat > schooltime/app/src/main/java/ru/schooltime/app/SchoolWidget.kt <<'EOF'
+          package ru.schooltime.app
+          import android.app.*
+          import android.appwidget.*
+          import android.content.*
+          import android.widget.RemoteViews
+          class SchoolWidget: AppWidgetProvider() {
+            override fun onUpdate(c:Context,m:AppWidgetManager,ids:IntArray) { ids.forEach { update(c,m,it) }; tick(c) }
+            override fun onReceive(c:Context,i:Intent) { super.onReceive(c,i); if(i.action=="ru.schooltime.TICK"){ val m=AppWidgetManager.getInstance(c); m.getAppWidgetIds(ComponentName(c,SchoolWidget::class.java)).forEach{update(c,m,it)}; tick(c) } }
+            private fun tick(c:Context) { val a=c.getSystemService(Context.ALARM_SERVICE) as AlarmManager; val p=PendingIntent.getBroadcast(c,9,Intent(c,SchoolWidget::class.java).setAction("ru.schooltime.TICK"),PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE); a.setAndAllowWhileIdle(AlarmManager.RTC,System.currentTimeMillis()+60000,p) }
+            companion object { fun update(c:Context,m:AppWidgetManager,id:Int){ val s=Schedule.state(c); val v=RemoteViews(c.packageName,R.layout.widget); v.setTextViewText(R.id.status,"SCHOOL TIME · МОСКВА"); v.setTextViewText(R.id.subject,s.first); v.setTextViewText(R.id.detail,s.second); v.setTextViewText(R.id.next,s.third); v.setOnClickPendingIntent(R.id.root,PendingIntent.getActivity(c,0,Intent(c,SettingsActivity::class.java),PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)); m.updateAppWidget(id,v) } }
+          }
+          EOF
+          cat > schooltime/app/src/main/java/ru/schooltime/app/SettingsActivity.kt <<'EOF'
+          package ru.schooltime.app
+          import android.app.Activity
+          import android.os.Bundle
+          import android.content.*
+          import android.appwidget.AppWidgetManager
+          import android.widget.*
+          import android.view.ViewGroup
+          class SettingsActivity: Activity() {
+            override fun onCreate(b:Bundle?){ super.onCreate(b)
+              val prefs=getSharedPreferences("s",0)
+              val scroll=ScrollView(this); val root=LinearLayout(this).apply{orientation=1;setPadding(20,24,20,20);setBackgroundColor(0xFF111318.toInt())};scroll.addView(root)
+              fun label(t:String,sz:Float=16f){root.addView(TextView(this).apply{text=t;textSize=sz;setTextColor(-1);setPadding(0,10,0,8)})}
+              label("SCHOOL TIME",26f);label("Расписание 6Б · время по МСК",14f)
+              val edits=mutableListOf<Pair<String,EditText>>()
+              Schedule.defaults.forEachIndexed{d,list-> label(Schedule.dayNames[d],19f); list.forEachIndexed{i,default-> val e=EditText(this).apply{setSingleLine();setText(prefs.getString("d${d}_${i}",default));hint="Урок ${i+1}";setTextColor(-1);setHintTextColor(0xFF999999.toInt())};root.addView(e,ViewGroup.LayoutParams(-1,-2));edits.add("d${d}_${i}" to e)} }
+              root.addView(Button(this).apply{text="СОХРАНИТЬ";setOnClickListener{val ed=prefs.edit();edits.forEach{(k,e)->ed.putString(k,e.text.toString().trim())};ed.apply();val m=AppWidgetManager.getInstance(this@SettingsActivity);m.getAppWidgetIds(android.content.ComponentName(this@SettingsActivity,SchoolWidget::class.java)).forEach{SchoolWidget.update(this@SettingsActivity,m,it)};Toast.makeText(this@SettingsActivity,"Сохранено",0).show()}})
+              label("Добавить виджет: удерживай главный экран → Виджеты → School Time",13f);setContentView(scroll)
+            }
+          }
+          EOF
+      - name: Build APK
+        run: gradle -p schooltime assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SchoolTime-APK
+          path: schooltime/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
