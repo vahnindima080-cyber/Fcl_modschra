@@ -12,37 +12,26 @@ import java.util.Map;
 import java.util.Properties;
 
 final class RoseZeroConfig {
-    private static final Path FILE = FabricLoader.getInstance()
-            .getConfigDir().resolve("rosezero.properties");
-
+    private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("rosezero.properties");
     private RoseZeroConfig() {}
 
-    static Map<String, Boolean> load() {
-        Map<String, Boolean> values = new HashMap<>();
+    static Map<String, String> load() {
+        Map<String, String> values = new HashMap<>();
         if (!Files.isRegularFile(FILE)) return values;
-
         Properties properties = new Properties();
         try (Reader reader = Files.newBufferedReader(FILE)) {
             properties.load(reader);
-            for (String key : properties.stringPropertyNames()) {
-                values.put(key, Boolean.parseBoolean(properties.getProperty(key)));
-            }
-        } catch (IOException ignored) {
-            // Keep defaults if the config cannot be read.
-        }
+            for (String key : properties.stringPropertyNames()) values.put(key, properties.getProperty(key));
+        } catch (IOException ignored) {}
         return values;
     }
 
-    static void save(Map<String, Boolean> values) {
+    static void save(Map<String, String> values) {
         Properties properties = new Properties();
-        values.forEach((key, value) -> properties.setProperty(key, Boolean.toString(value)));
+        values.forEach(properties::setProperty);
         try {
             Files.createDirectories(FILE.getParent());
-            try (Writer writer = Files.newBufferedWriter(FILE)) {
-                properties.store(writer, "ROSE / ZERO settings");
-            }
-        } catch (IOException ignored) {
-            // The game remains usable if storage is unavailable.
-        }
+            try (Writer writer = Files.newBufferedWriter(FILE)) { properties.store(writer, "ROSE / ZERO settings"); }
+        } catch (IOException ignored) {}
     }
 }
