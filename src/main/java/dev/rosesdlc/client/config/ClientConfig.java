@@ -2,6 +2,9 @@ package dev.rosesdlc.client.config;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import dev.rosesdlc.client.module.ClientModule;
 import dev.rosesdlc.client.module.ModuleManager;
 import net.fabricmc.loader.api.FabricLoader;
@@ -22,17 +25,14 @@ public final class ClientConfig {
     public static void load() {
         if (!Files.exists(FILE)) return;
         try (Reader reader = Files.newBufferedReader(FILE)) {
-            Map<String, Entry> entries = GSON.fromJson(reader, Map.class);
-            if (entries == null) return;
-            entries.forEach((name, raw) -> {
-                ClientModule module = ModuleManager.find(name);
-                if (module != null && raw instanceof Map<?, ?> data) {
-                    Object enabled = data.get("enabled");
-                    Object bind = data.get("keyCode");
-                    if (enabled instanceof Boolean value) module.setEnabled(value);
-                    if (bind instanceof Number value) module.setKeyCode(value.intValue());
-                }
-            });
+            JsonObject entries = JsonParser.parseReader(reader).getAsJsonObject();
+            for (Map.Entry<String, JsonElement> item : entries.entrySet()) {
+                ClientModule module = ModuleManager.find(item.getKey());
+                if (module == null || !item.getValue().isJsonObject()) continue;
+                JsonObject data = item.getValue().getAsJsonObject();
+                if (data.has("enabled")) module.setEnabled(data.get("enabled").getAsBoolean());
+                if (data.has("keyCode")) module.setKeyCode(data.get("keyCode").getAsInt());
+            }
         } catch (Exception exception) {
             System.err.println("[ROSESDLC] Could not load config: " + exception.getMessage());
         }
